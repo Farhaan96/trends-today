@@ -14,8 +14,10 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow remote images used by dynamic fallbacks (Unsplash/Pexels)
+  // Serve source images directly to bypass Vercel Image Optimization.
   images: {
+    unoptimized: true,
+    // Retain the optimizer allowlist if optimization is re-enabled.
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'images.pexels.com' },
