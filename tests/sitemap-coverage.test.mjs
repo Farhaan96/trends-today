@@ -221,7 +221,7 @@ test('article robots metadata uses the shared noindex policy', () => {
     /import\s*\{[\s\S]*?\bisNoindexFrontmatter\b[\s\S]*?\}\s*from ['"]@\/lib\/article-policy['"];/
   );
   const metadata = page.match(
-    /export async function generateMetadata[\s\S]*?\n}\n\nexport default async function ArticlePage/
+    /export async function generateMetadata[\s\S]*?export default async function ArticlePage/
   );
   assert.ok(metadata, 'generateMetadata must be extractable');
   assert.match(
