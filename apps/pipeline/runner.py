@@ -39,6 +39,13 @@ VALID_CATEGORIES = {
     'local-news', 'transit', 'things-to-do', 'food-drink', 'housing', 'sports',
 }
 
+MAX_ARTICLES_PER_RUN = 1
+
+
+def bounded_run_limits(limit: int, batch_size: int) -> tuple[int, int]:
+    """Enforce the executable one-article ceiling for every runner caller."""
+    return min(max(limit, 0), MAX_ARTICLES_PER_RUN), min(max(batch_size, 1), 1)
+
 
 def seed_urls_for_topic(topic: Dict) -> List[str]:
     """Preserve the reviewed research URLs when retrieving candidate sources."""
@@ -271,7 +278,7 @@ class ContentPipeline:
                 })
                 return False
 
-            # 7. Stage the exact candidate for GPT editorial and Claude release reviews.
+            # 7. Stage the exact candidate for GPT editorial and Codex release reviews.
             success = self.publisher.publish(article, seo, image)
             if success:
                 self.stats['articles_staged'] += 1
@@ -302,8 +309,9 @@ class ContentPipeline:
         
         logger.info(f"Publication log: {json.dumps(log_entry)}")
     
-    def run(self, limit: int = 3, batch_size: int = 1, topics: List[Dict] = None):
+    def run(self, limit: int = 1, batch_size: int = 1, topics: List[Dict] = None):
         """Run the pipeline for specified number of articles"""
+        limit, batch_size = bounded_run_limits(limit, batch_size)
         logger.info(f"Starting pipeline: {limit} articles in batches of {batch_size}")
         
         # Discover topics
@@ -353,12 +361,11 @@ def main():
         choices=['research', 'candidate', 'promote'],
         default='research',
     )
-    parser.add_argument('--limit', type=int, default=3, help='Maximum topics to process')
+    parser.add_argument('--limit', type=int, default=1, help='Maximum topics to process (capped at 1)')
     parser.add_argument('--batch-size', type=int, default=1, help='Topics per batch')
     parser.add_argument('--candidate-file', type=Path, help='Ranked JSON from strategy.py')
     parser.add_argument('--release-candidate', type=Path, help='Exact staged MDX file to promote')
     parser.add_argument('--gpt-review-file', type=Path, help='Passing GPT editorial review for the exact candidate')
-    parser.add_argument('--review-file', type=Path, help='Accepted Claude review JSON for the exact candidate')
     parser.add_argument(
         '--replace-existing',
         action='store_true',
@@ -366,6 +373,7 @@ def main():
     )
     parser.add_argument('--output', type=Path, help='Research queue output path')
     args = parser.parse_args()
+    args.limit, args.batch_size = bounded_run_limits(args.limit, args.batch_size)
 
     # Load environment variables
     from dotenv import load_dotenv
@@ -392,13 +400,10 @@ def main():
     if args.mode == 'promote':
         if not args.release_candidate:
             parser.error('promote mode requires --release-candidate')
-        if not args.review_file:
-            parser.error('promote mode requires --review-file')
         if not args.gpt_review_file:
             parser.error('promote mode requires --gpt-review-file')
         destination = promote_candidate(
             args.release_candidate,
-            args.review_file,
             args.gpt_review_file,
             replace_existing=args.replace_existing,
         )
@@ -420,7 +425,7 @@ def main():
     pipeline.run(
         limit=min(args.limit, len(eligible)),
         batch_size=args.batch_size,
-        topics=eligible[:args.limit],
+        topics=eligible[:1],
     )
 
 if __name__ == '__main__':

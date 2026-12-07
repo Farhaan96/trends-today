@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Dict, Tuple
@@ -25,12 +26,19 @@ def _relative_file(path: Path, root: Path, label: str) -> Path:
     return relative
 
 
-def verify_claude_review(
+APPROVED_RELEASE_MODEL = 'gpt-5.6-sol'
+CODEX_THREAD_ID_PATTERN = re.compile(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+    re.IGNORECASE,
+)
+
+
+def verify_codex_review(
     candidate_path: Path,
     review_path: Path,
     repo_root: Path,
 ) -> Tuple[Dict, str, Path, Path]:
-    """Require a NO BLOCKERS Claude review bound to the exact candidate hash."""
+    """Require a NO BLOCKERS Codex review bound to the candidate and repository."""
     root = Path(repo_root).resolve()
     candidate_root = root / 'artifacts' / 'editorial' / 'release-candidates'
     review_root = root / 'artifacts' / 'editorial' / 'reviews'
@@ -52,18 +60,30 @@ def verify_claude_review(
     digest = candidate_sha256(candidate_path)
     if review.get('version') != 1:
         raise ValueError('Review artifact version must be 1')
-    if str(review.get('reviewer', '')).lower() != 'claude':
-        raise ValueError('Independent reviewer must be Claude')
+    if str(review.get('reviewer', '')).lower() != 'codex':
+        raise ValueError('Independent reviewer must be Codex')
     if review.get('verdict') != 'NO BLOCKERS':
-        raise PermissionError('Claude review must return NO BLOCKERS')
+        raise PermissionError('Codex review must return NO BLOCKERS')
+    if review.get('blockers') != []:
+        raise PermissionError('Codex review must have exactly zero blockers')
     if review.get('candidateSha256') != digest:
         raise PermissionError('Review artifact does not match the exact candidate SHA-256')
     if not str(review.get('reviewedAt', '')).strip():
         raise ValueError('Review artifact is missing reviewedAt')
     if not str(review.get('repositorySha', '')).strip():
         raise ValueError('Review artifact is missing repositorySha')
-    if str(review.get('modelUsed', '')).strip().lower() != 'claude-opus-5':
-        raise PermissionError('Independent release review must use claude-opus-5')
+    if str(review.get('modelUsed', '')).strip().lower() != APPROVED_RELEASE_MODEL:
+        raise PermissionError(f'Independent release review must use {APPROVED_RELEASE_MODEL}')
+    if review.get('reviewBackend') != 'codex-cli-oauth':
+        raise ValueError('Codex review is missing the authenticated CLI backend')
+    if review.get('authenticationStatus') != 'chatgpt-oauth':
+        raise ValueError('Codex review is missing observed ChatGPT OAuth authentication')
+    cli_digest = str(review.get('codexCliSha256', '')).strip().lower()
+    if len(cli_digest) != 64 or not all(character in '0123456789abcdef' for character in cli_digest):
+        raise ValueError('Codex review is missing the verified CLI checksum')
+    review_run_id = str(review.get('reviewRunId', '')).strip()
+    if not CODEX_THREAD_ID_PATTERN.fullmatch(review_run_id):
+        raise ValueError('Codex reviewRunId must be a Codex CLI thread ID')
 
     git_head = subprocess.run(
         ['git', 'rev-parse', 'HEAD'],

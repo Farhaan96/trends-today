@@ -42,6 +42,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from metrics import build_metrics_summary, period_label_for
+from review import CODEX_THREAD_ID_PATTERN
 from vercel_analytics import discover_articles
 
 
@@ -78,7 +79,7 @@ GPT_SCORE_FIELDS = (
     'formatting',
     'engagement',
 )
-APPROVED_RELEASE_MODEL = 'claude-opus-5'
+APPROVED_RELEASE_MODEL = 'gpt-5.6-sol'
 DECISION_PERIOD_MATURITY_DAYS = {'day7': 7, 'day28': 28}
 # An editorial article draft is identified by branch convention, not by being an
 # open pull request. Infrastructure, review-evidence, and monitored-inbox pull
@@ -796,15 +797,27 @@ def evaluate_candidate_eligibility(
         if gpt.get('proseEmDashCount') != 0:
             reasons.append('gpt review reported an em dash in article prose')
 
-    claude = candidate.get('claudeReview')
-    if not isinstance(claude, dict):
-        reasons.append('claude release review evidence is missing')
+    codex = candidate.get('codexReview')
+    if not isinstance(codex, dict):
+        reasons.append('codex release review evidence is missing')
     else:
-        if claude.get('verdict') != 'NO BLOCKERS':
-            reasons.append('claude release review did not return NO BLOCKERS')
-        reasons.extend(_binding_reasons('claude review', claude, file_digest, head))
-        if str(claude.get('modelUsed') or '').strip().lower() != APPROVED_RELEASE_MODEL:
+        if codex.get('verdict') != 'NO BLOCKERS':
+            reasons.append('codex release review did not return NO BLOCKERS')
+        reasons.extend(_binding_reasons('codex review', codex, file_digest, head))
+        if str(codex.get('reviewer') or '').strip().lower() != 'codex':
+            reasons.append('independent release reviewer must be codex')
+        if str(codex.get('modelUsed') or '').strip().lower() != APPROVED_RELEASE_MODEL:
             reasons.append(f'release review must use {APPROVED_RELEASE_MODEL}')
+        if codex.get('reviewBackend') != 'codex-cli-oauth':
+            reasons.append('codex release review must use the authenticated CLI backend')
+        if codex.get('authenticationStatus') != 'chatgpt-oauth':
+            reasons.append('codex release review is missing observed ChatGPT OAuth authentication')
+        cli_digest = str(codex.get('codexCliSha256') or '').strip().lower()
+        if len(cli_digest) != 64 or not all(character in '0123456789abcdef' for character in cli_digest):
+            reasons.append('codex release review is missing the verified CLI checksum')
+        review_run_id = str(codex.get('reviewRunId') or '').strip()
+        if not CODEX_THREAD_ID_PATTERN.fullmatch(review_run_id):
+            reasons.append('codex release review is missing a valid reviewRunId')
 
     return {
         'status': 'ineligible' if reasons else 'eligible',
@@ -885,7 +898,7 @@ def _decide(
     if candidate['status'] == 'eligible':
         return {
             'action': 'qualify',
-            'reason': 'one exact-reviewed candidate has complete GPT and Claude release evidence',
+            'reason': 'one exact-reviewed candidate has complete GPT and Codex release evidence',
             'candidatePath': candidate['candidatePath'],
             'failedChecks': [],
             'warnings': warnings,

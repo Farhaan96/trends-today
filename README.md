@@ -12,7 +12,7 @@ The operating model, constraints, experiment, portfolio, and scorecard are docum
 
 Research, scoring, drafting, QA, image work, SEO validation, and repair can run autonomously. The default output is a release candidate under `artifacts/editorial/release-candidates/`, outside the live Next.js content tree.
 
-Public promotion is autonomous only after a GPT editorial scorecard passes for the exact candidate and an independent Claude review returns `NO BLOCKERS` for the same SHA-256. Both artifacts are recorded in published frontmatter. Scheduled GitHub workflows only produce research and scorecard artifacts; the operator performs the reviewed promotion and measurement loop.
+Public promotion is autonomous only after a GPT editorial scorecard passes for the exact candidate and an independent Codex review returns `NO BLOCKERS` for the same SHA-256. Both artifacts are recorded in published frontmatter. Scheduled GitHub workflows only produce research and scorecard artifacts; the operator performs the reviewed promotion and measurement loop.
 
 ## Setup
 
@@ -20,13 +20,13 @@ Requirements:
 
 - Node.js 20+
 - Python 3.10+
-- `requests` and `python-dotenv` for the research pipeline
+- `requests`, `python-dotenv`, and `tzdata` for the research and publication pipelines
 - the API keys needed by the selected research providers
-- a signed-in local Claude CLI for the configured drafting and independent-review paths
+- a signed-in local Codex CLI for the independent release-review path
 
 ```powershell
 npm ci
-python -m pip install requests python-dotenv
+python -m pip install -r requirements.txt
 ```
 
 ## Operating commands
@@ -49,13 +49,13 @@ Generate autonomous release candidates only from rows with `decision=brief`:
 python apps/pipeline/runner.py candidate --candidate-file reports/editorial/ranked-candidates.json --limit 1
 ```
 
-Run the GPT editorial gate, then the independent Claude release review, and
-promote the exact candidate only after both artifacts pass:
+Run the GPT editorial gate, then promote through the trusted gate. Promotion invokes
+the authenticated Codex CLI release review itself; externally supplied Codex review
+artifacts are not accepted:
 
 ```powershell
 python apps/pipeline/gpt_review.py artifacts/editorial/release-candidates/science/example.mdx
-python apps/pipeline/claude_review.py artifacts/editorial/release-candidates/science/example.mdx
-python apps/pipeline/runner.py promote --release-candidate artifacts/editorial/release-candidates/science/example.mdx --gpt-review-file artifacts/editorial/reviews/gpt/science/example.<sha-prefix>.json --review-file artifacts/editorial/reviews/science/example.<sha-prefix>.json
+python apps/pipeline/runner.py promote --release-candidate artifacts/editorial/release-candidates/science/example.mdx --gpt-review-file artifacts/editorial/reviews/gpt/science/example.<sha-prefix>.json
 ```
 
 The GPT gate prefers the Responses API when `OPENAI_API_KEY` is available and
@@ -79,7 +79,7 @@ npm run typecheck
 npm run build
 ```
 
-A release candidate is blocked when it has fewer than three valid source URLs, uncited sources, unsupported length or structure, an em dash in authorial prose, no SEO slug, or a placeholder image. Promotion also requires a passing exact-candidate GPT scorecard for factual support, quality, readability, formatting, and engagement, followed by the independent Claude release review.
+A release candidate is blocked when it has fewer than three valid source URLs, uncited sources, unsupported length or structure, an em dash in authorial prose, no SEO slug, or a placeholder image. Promotion also requires a passing exact-candidate GPT scorecard for factual support, quality, readability, formatting, and engagement, followed by an authenticated Codex CLI review using `gpt-5.6-sol` that returns `NO BLOCKERS` for the exact candidate and repository hashes.
 
 ## Active project structure
 

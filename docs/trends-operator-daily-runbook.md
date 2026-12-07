@@ -63,7 +63,7 @@ story on a repair day.
   or configuration. Never substitute an estimate for the missing values.
 - `candidate-eligibility`: review evidence was supplied but does not bind to the
   exact candidate file on disk or to the current repository HEAD. Repair the
-  candidate and obtain fresh GPT and Claude reviews at the current SHA.
+  candidate and obtain fresh GPT and Codex reviews at the current SHA.
 
 ### 2. `qualify`
 
@@ -128,9 +128,9 @@ requires, in this order and unchanged:
 1. deterministic validation (`apps/pipeline/validation.py`);
 2. an exact-candidate GPT editorial review, every score at least 4 of 5, zero
    blockers, zero prose em dashes (`apps/pipeline/gpt_review.py`);
-3. an exact-candidate Claude release review returning `NO BLOCKERS` on
-   `claude-opus-5`, bound to the same SHA-256 and repository SHA
-   (`apps/pipeline/claude_review.py`);
+3. an exact-candidate Codex release review returning `NO BLOCKERS` from the
+   authenticated Codex CLI with reviewer `codex` and model `gpt-5.6-sol`, bound
+   to the same SHA-256 and repository SHA (`apps/pipeline/codex_review.py`);
 4. promotion through `promote_candidate`, which re-verifies both reviews;
 5. clean checks, merge, deployment, and live browser verification.
 
@@ -171,17 +171,35 @@ unverifiable repository state never qualifies.
     "blockers": [],
     "proseEmDashCount": 0
   },
-  "claudeReview": {
+  "codexReview": {
     "verdict": "NO BLOCKERS",
     "candidateSha256": "<same digest>",
     "repositorySha": "<same HEAD>",
-    "modelUsed": "claude-opus-5"
+    "reviewer": "codex",
+    "modelUsed": "gpt-5.6-sol",
+    "reviewBackend": "codex-cli-oauth",
+    "reviewRunId": "<Codex thread ID>"
   }
 }
 ```
 
-Because both reviews bind to HEAD, any new commit invalidates the evidence.
-Repair the candidate and obtain fresh GPT and Claude reviews at the new SHA.
+Because both candidate reviews bind to HEAD, any new commit invalidates that evidence.
+Repair the candidate and obtain fresh GPT and Codex candidate reviews at the new SHA.
+
+Promotion creates the public article on the release branch, so the resulting commit must receive
+a second Codex `release-head` attestation before it can become `main`. Run
+`apps/pipeline/codex_review.py` with `--release-head`, `--published-article`, and an
+`--output-dir` outside the repository. This gate requires a clean worktree, verifies that the
+published article preserves the exact candidate SHA-256, binds `NO BLOCKERS` to the final
+repository SHA, and fails if HEAD or the worktree changes during review. Then run
+`apps/pipeline/release_head_status.py` with that external artifact, the exact candidate,
+the published article, a durable `--target-url`, and `GITHUB_TOKEN`. The status publisher
+revalidates the clean HEAD, artifact provenance and published candidate hash before creating
+the `release-head-attestation` status on that exact commit. `main` branch protection requires
+both `validate` and `release-head-gate`; the latter fails every public-content PR until it sees
+that exact-head status. The reviewed branch must then be merged without changing that SHA;
+any merge strategy that creates a different commit requires a fresh release-head attestation
+before deployment.
 
 ## Reading the measurement block
 
