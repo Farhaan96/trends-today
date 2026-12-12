@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "reviewer": "openai-gpt",
+  "verdict": "PASS",
+  "candidateSha256": "1bdb06b29c7ccebc24082bcc4b8e494face2c524adf4af1fc430a1a540d0609d",
+  "repositorySha": "6dd48c2ba4a04386699f7e8add2343a5b74185f1",
+  "reviewedAt": "2026-12-11T15:56:30.213338+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "reviewRunId": "01a265d0-f3a4-7b82-942a-ec2e63c09cb9",
+  "scores": {
+    "engagement": 4,
+    "factualSupport": 5,
+    "formatting": 5,
+    "quality": 4,
+    "readability": 5
+  },
+  "proseEmDashCount": 0,
+  "blockers": [],
+  "summary": "The exact candidate and repository hashes were verified. Material claims align with the cited municipal records and preserved CBC evidence. The article carefully distinguishes authorization from findings, clearly identifies local stakes and unresolved details, provides actionable monitoring steps, and uses clean, scannable MDX. Minor recap repetition does not require revision. No authorial prose em dashes were found."
+}

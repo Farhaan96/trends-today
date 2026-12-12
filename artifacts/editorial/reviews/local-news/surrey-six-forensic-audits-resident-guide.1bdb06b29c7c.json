@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "candidate",
+  "reviewer": "codex",
+  "verdict": "NO BLOCKERS",
+  "candidateSha256": "1bdb06b29c7ccebc24082bcc4b8e494face2c524adf4af1fc430a1a540d0609d",
+  "repositorySha": "6dd48c2ba4a04386699f7e8add2343a5b74185f1",
+  "reviewedAt": "2026-12-12T16:15:56.957437+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "authenticationStatus": "chatgpt-oauth",
+  "codexCliSha256": "2692c8c7bb2cf8b0aefe638741fc90236f4b824c59578ce84994f9de58200993",
+  "reviewRunId": "01a26b06-ac5c-7f80-a313-5c7053bd4ca6",
+  "blockers": [],
+  "summary": "Exact candidate and repository hashes verified. Material claims are supported by the cited municipal records and corroborating reporting. The article appropriately distinguishes audit authorization from evidence of wrongdoing, clearly labels unavailable details, delivers useful monitoring guidance, and has fitting title, metadata, structure, and reader utility. The referenced image exists, matches Surrey City Hall, and its attribution, date, author, source URL, modification notice, and CC BY 4.0 licence align with the Wikimedia record. No material factual, sourcing, frontmatter, reputational, or legal correction is required."
+}

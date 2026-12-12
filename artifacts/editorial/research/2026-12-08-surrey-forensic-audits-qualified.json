@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Surrey Approves Outside Auditors for Six City Reviews",
+    "lane": "daily-local-utility",
+    "storyType": "reported-update",
+    "locality": "Surrey",
+    "confidence": "high-primary-source-confidence",
+    "evidence": {
+      "sourceUrls": [
+        "https://www.surrey.ca/news-events/news/surrey-opens-books-six-forensic-audits-move-forward",
+        "https://www.surrey.ca/sites/default/files/corporate-reports/CR_2026-R225.pdf",
+        "https://www.surrey.ca/sites/default/files/minutes/MIN-RCPH-2026-11-09.pdf",
+        "https://www.cbc.ca/news/canada/british-columbia/surrey-forensic-audits-outside-experts-brenda-locke-9.7451668",
+        "https://www.cbc.ca/news/canada/british-columbia/surrey-forensic-audits-9.7434551"
+      ],
+      "primarySourceUrls": [
+        "https://www.surrey.ca/news-events/news/surrey-opens-books-six-forensic-audits-move-forward",
+        "https://www.surrey.ca/sites/default/files/corporate-reports/CR_2026-R225.pdf",
+        "https://www.surrey.ca/sites/default/files/minutes/MIN-RCPH-2026-11-09.pdf"
+      ],
+      "demandEvidence": "The City published the authorization request on December 7, council voted that evening, and CBC published a confirmed result on December 8. The site health receipt shows the last live article is 347 hours old and today's research queue contains this single current Surrey item.",
+      "readerImpact": "Surrey residents can identify the six public decisions under review, understand what council has now authorized, and monitor the remaining scope, firm, cost and reporting milestones without treating an audit as proof of wrongdoing.",
+      "freshnessEvidence": "The City source is dated December 7, 2026 and CBC's post-vote report is dated December 8, 2026.",
+      "uniqueAngleEvidence": "The candidate updates the City announcement with the completed vote and organizes the six reviews around four concrete public-accountability milestones; topic-validator found a unique title across 297 published articles and the keyword probe returned 50% overlap with no high-overlap stop.",
+      "cashProgressHypothesis": "Measure article-level returning sessions, engaged sessions, search impressions, clicks and direct sessions at 7 and 28 days. The repeat-use hypothesis is that a clearly bounded first report earns readers back when scope, firms, contracts or findings are published. App CTA clicks remain unavailable because no Farhaan app naturally serves this civic task, so no app promotion is forced. Article revenue, content cost, contribution and progress toward the $10,000 monthly owner-cash target remain unavailable until attributable reporting exists.",
+      "duplicatePrevention": {
+        "topicValidator": "passed; unique topic across 297 existing articles",
+        "keywordOverlap": "50%; not high overlap",
+        "checkedAt": "2026-12-08"
+      }
+    },
+    "ratings": {
+      "localRelevance": 5,
+      "readerUtility": 4,
+      "freshness": 5,
+      "evidenceStrength": 5,
+      "uniqueAngle": 4,
+      "repeatVisitPotential": 5,
+      "speedToUsefulDraft": 4
+    }
+  }
+]

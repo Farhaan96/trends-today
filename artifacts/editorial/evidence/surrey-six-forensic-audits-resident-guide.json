@@ -1,0 +1,33 @@
+{
+  "candidatePath": "artifacts/editorial/release-candidates/local-news/surrey-six-forensic-audits-resident-guide.mdx",
+  "candidateSha256": "1bdb06b29c7ccebc24082bcc4b8e494face2c524adf4af1fc430a1a540d0609d",
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "gptReview": {
+    "verdict": "PASS",
+    "candidateSha256": "1bdb06b29c7ccebc24082bcc4b8e494face2c524adf4af1fc430a1a540d0609d",
+    "repositorySha": "6dd48c2ba4a04386699f7e8add2343a5b74185f1",
+    "scores": {
+      "factualSupport": 5,
+      "quality": 4,
+      "readability": 5,
+      "formatting": 5,
+      "engagement": 4
+    },
+    "blockers": [],
+    "proseEmDashCount": 0
+  },
+  "codexReview": {
+    "verdict": "NO BLOCKERS",
+    "candidateSha256": "1bdb06b29c7ccebc24082bcc4b8e494face2c524adf4af1fc430a1a540d0609d",
+    "repositorySha": "6dd48c2ba4a04386699f7e8add2343a5b74185f1",
+    "reviewer": "codex",
+    "modelUsed": "gpt-5.6-sol",
+    "reviewBackend": "codex-cli-oauth",
+    "reviewRunId": "01a26b06-ac5c-7f80-a313-5c7053bd4ca6",
+    "authenticationStatus": "chatgpt-oauth",
+    "codexCliSha256": "2692c8c7bb2cf8b0aefe638741fc90236f4b824c59578ce84994f9de58200993"
+  }
+}
