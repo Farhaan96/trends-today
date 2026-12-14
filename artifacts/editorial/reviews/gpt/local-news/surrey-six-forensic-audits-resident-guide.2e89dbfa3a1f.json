@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "reviewer": "openai-gpt",
+  "verdict": "PASS",
+  "candidateSha256": "2e89dbfa3a1f91663cbe72d13df123303b2f89ca782ceb9ffbfa33e6f92cedd7",
+  "repositorySha": "b9d2fd5de5d03e115179e54f062a6908d3272f5d",
+  "reviewedAt": "2026-12-14T15:43:06.595612+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "reviewRunId": "01a27538-04c7-7342-bad0-758e5cf1eca6",
+  "scores": {
+    "engagement": 4,
+    "factualSupport": 4,
+    "formatting": 5,
+    "quality": 4,
+    "readability": 5
+  },
+  "proseEmDashCount": 0,
+  "blockers": [],
+  "summary": "The candidate is specific, restrained, locally relevant and actionable. It clearly distinguishes authorization from completed audits or evidence of wrongdoing, identifies what remains unknown, uses scannable valid MDX, includes a useful Sources section and contains no authorial prose em dashes."
+}
