@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "candidate",
+  "reviewer": "codex",
+  "verdict": "NO BLOCKERS",
+  "candidateSha256": "2e89dbfa3a1f91663cbe72d13df123303b2f89ca782ceb9ffbfa33e6f92cedd7",
+  "repositorySha": "b9d2fd5de5d03e115179e54f062a6908d3272f5d",
+  "reviewedAt": "2026-12-14T15:44:52.348893+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "authenticationStatus": "chatgpt-oauth",
+  "codexCliSha256": "4f91ae86895ff124760d70ed1630e2354ca874765c9bb61ae524b600327efc17",
+  "reviewRunId": "01a27539-7039-7e43-8c0e-06a78008b393",
+  "blockers": [],
+  "summary": "Exact candidate and repository hashes verified. The central authorization, six review subjects, dates, public-reporting commitment and unresolved details are adequately supported and carefully qualified. The title and metadata fit, structure is useful and readable, and the story avoids treating audits as evidence of wrongdoing. The local image exists, matches its alt text, and its creator, source, CC BY 4.0 licence and transformation are documented consistently."
+}
