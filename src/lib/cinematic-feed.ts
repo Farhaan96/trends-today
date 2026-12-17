@@ -303,6 +303,14 @@ export const PILLAR_RAILS = [
   { category: 'local-news', title: 'Big in BC', href: '/local-news' },
 ] as const;
 
+export const PILLAR_NAV = [
+  { name: 'Facts', href: '/facts', category: 'facts' },
+  { name: 'Mind', href: '/psychology', category: 'psychology' },
+  { name: 'Tech', href: '/technology', category: 'technology' },
+  { name: 'Money', href: '/money', category: 'money' },
+  { name: 'BC', href: '/local-news', category: 'local-news' },
+] as const;
+
 const PILLAR_CATEGORY_SET = new Set<string>(
   PILLAR_RAILS.map((rail) => rail.category)
 );
@@ -320,7 +328,14 @@ export function pillarRails(stories: LocalStory[], limit = 3) {
     stories: stories
       .filter((story) => story.category === rail.category)
       .slice(0, size),
-  }));
+  })).filter((rail) => rail.stories.length > 0);
+}
+
+export function visiblePillarNav(categories: Iterable<string>) {
+  const present = new Set(categories);
+  return PILLAR_NAV.filter((item) => present.has(item.category)).map(
+    ({ name, href }) => ({ name, href })
+  );
 }
 
 export function civicHeadsUp(

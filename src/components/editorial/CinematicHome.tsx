@@ -304,25 +304,21 @@ export default function CinematicHome({
         </aside>
       )}
 
-      <div className="pillar-rails">
-        {rails.map((rail) => (
-          <section
-            key={rail.category}
-            className="pillar-rail"
-            aria-labelledby={`pillar-${rail.category}`}
-          >
-            <div className="pillar-rail__heading">
-              <h2 id={`pillar-${rail.category}`}>{rail.title}</h2>
-              <Link href={rail.href}>
-                See all
-                <ArrowRightIcon />
-              </Link>
-            </div>
-            {rail.stories.length === 0 ? (
-              <p className="pillar-rail__empty">
-                No stories in this section yet.
-              </p>
-            ) : (
+      {rails.length > 0 && (
+        <div className="pillar-rails">
+          {rails.map((rail) => (
+            <section
+              key={rail.category}
+              className="pillar-rail"
+              aria-labelledby={`pillar-${rail.category}`}
+            >
+              <div className="pillar-rail__heading">
+                <h2 id={`pillar-${rail.category}`}>{rail.title}</h2>
+                <Link href={rail.href}>
+                  See all
+                  <ArrowRightIcon />
+                </Link>
+              </div>
               <div className="pillar-rail__list">
                 {rail.stories.map((story) => {
                   const image = homepageImage(story);
@@ -347,10 +343,10 @@ export default function CinematicHome({
                   );
                 })}
               </div>
-            )}
-          </section>
-        ))}
-      </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <section
         id="discover"

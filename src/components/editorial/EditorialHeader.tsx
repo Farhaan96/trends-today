@@ -10,14 +10,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import RelativeStamp from '@/components/editorial/RelativeStamp';
 
-const navigation = [
-  { name: 'Facts', href: '/facts' },
-  { name: 'Mind', href: '/psychology' },
-  { name: 'Tech', href: '/technology' },
-  { name: 'Money', href: '/money' },
-  { name: 'BC', href: '/local-news' },
-];
-
 const moreBc = [
   { name: 'Things to do', href: '/things-to-do' },
   { name: 'Food & drink', href: '/food-drink' },
@@ -28,8 +20,10 @@ const moreBc = [
 
 export default function EditorialHeader({
   freshness,
+  navigation,
 }: {
   freshness?: { iso: string; label: string; editionDate?: string } | null;
+  navigation: { name: string; href: string }[];
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();

@@ -33,6 +33,7 @@ const {
   pillarLead,
   pillarRails,
   planHomepage,
+  visiblePillarNav,
   pickTravelStories,
   rankedStoryCities,
   shortImageCredit,
@@ -594,13 +595,7 @@ test('pillar lead and rails follow the five sections', () => {
   const rails = pillarRails(stories, 3);
   assert.deepEqual(
     rails.map((rail) => rail.title),
-    [
-      'Did you know?',
-      'Why we do that',
-      'Money basics',
-      'Tech that matters',
-      'Big in BC',
-    ]
+    ['Did you know?', 'Money basics', 'Big in BC']
   );
   assert.deepEqual(
     rails
@@ -609,8 +604,41 @@ test('pillar lead and rails follow the five sections', () => {
     ['/facts/trees']
   );
   assert.equal(
-    rails.find((rail) => rail.category === 'psychology').stories.length,
-    0
+    rails.find((rail) => rail.category === 'psychology'),
+    undefined
+  );
+});
+
+test('an empty pillar rail stays hidden until that pillar has a story', () => {
+  const occupied = [
+    { href: '/psychology/mind', category: 'psychology', title: 'Mind' },
+    { href: '/technology/chip', category: 'technology', title: 'Chip' },
+    { href: '/local-news/surrey', category: 'local-news', title: 'Surrey' },
+  ];
+  assert.deepEqual(
+    pillarRails(occupied).map((rail) => rail.category),
+    ['psychology', 'technology', 'local-news']
+  );
+  assert.deepEqual(
+    visiblePillarNav(occupied.map((story) => story.category)).map(
+      (item) => item.name
+    ),
+    ['Mind', 'Tech', 'BC']
+  );
+  const withNewPillars = [
+    ...occupied,
+    { href: '/facts/trees', category: 'facts', title: 'Trees' },
+    { href: '/money/tfsa', category: 'money', title: 'TFSA' },
+  ];
+  assert.deepEqual(
+    pillarRails(withNewPillars).map((rail) => rail.category),
+    ['facts', 'psychology', 'money', 'technology', 'local-news']
+  );
+  assert.deepEqual(
+    visiblePillarNav(withNewPillars.map((story) => story.category)).map(
+      (item) => item.name
+    ),
+    ['Facts', 'Mind', 'Tech', 'Money', 'BC']
   );
 });
 

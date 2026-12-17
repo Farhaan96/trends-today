@@ -238,9 +238,11 @@ test('nav and homepage name the five pillars and More BC', () => {
     'utf8'
   );
   for (const label of ['Facts', 'Mind', 'Tech', 'Money', 'BC']) {
-    assert.equal(header.includes(label), true);
+    assert.equal(rails.includes(label), true);
   }
+  assert.match(header, /navigation/);
   assert.match(header, /More BC/);
+  assert.equal(home.includes('No stories in this section yet'), false);
   assert.match(home, /Heads up, BC/);
   assert.match(rails, /Did you know\?/);
   assert.match(rails, /Why we do that/);

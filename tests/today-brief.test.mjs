@@ -290,9 +290,13 @@ test('fallback labels match the section chips', () => {
   );
 });
 
-test('category chips use the five pillar routes', () => {
+test('category chips use the pillar routes that have stories', () => {
   const header = readFileSync(
     new URL('../src/components/editorial/EditorialHeader.tsx', import.meta.url),
+    'utf8'
+  );
+  const feed = readFileSync(
+    new URL('../src/lib/cinematic-feed.ts', import.meta.url),
     'utf8'
   );
   const chips = [
@@ -303,9 +307,10 @@ test('category chips use the five pillar routes', () => {
     ['BC', '/local-news'],
   ];
   for (const [label, href] of chips) {
-    assert.equal(header.includes(`name: '${label}'`), true);
-    assert.equal(header.includes(`href: '${href}'`), true);
+    assert.equal(feed.includes(`name: '${label}'`), true);
+    assert.equal(feed.includes(`href: '${href}'`), true);
   }
+  assert.equal(header.includes('navigation.map'), true);
   assert.equal(header.includes('More BC'), true);
   for (const href of [
     '/things-to-do',
