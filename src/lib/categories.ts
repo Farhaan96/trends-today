@@ -10,6 +10,7 @@ export type CategoryKey =
   | 'psychology'
   | 'technology'
   | 'health'
+  | 'money'
   | 'space'
   | 'lifestyle'
   | 'facts'
@@ -43,6 +44,7 @@ export const CONTENT_CATEGORIES: CategoryKey[] = [
   ...PILLAR_CATEGORIES,
   ...LOCAL_NEWS_CATEGORIES.filter((category) => category !== 'local-news'),
   ...LEGACY_CATEGORIES,
+  'money',
 ];
 
 export function isLocalNewsCategory(input?: string): boolean {
@@ -65,6 +67,7 @@ const categoryLabels: Record<CategoryKey, string> = {
   psychology: 'Mind',
   technology: 'Tech',
   health: 'Health',
+  money: 'Money',
   space: 'Space',
   lifestyle: 'Lifestyle',
   facts: 'Facts',
@@ -147,6 +150,11 @@ const styles: Record<CategoryKey, Style> = {
     text: 'text-emerald-600',
     headerBg: 'bg-gradient-to-r from-emerald-500/10 to-green-600/10',
   },
+  money: {
+    badge: 'bg-gradient-to-r from-amber-500 to-emerald-600 text-white',
+    text: 'text-emerald-700',
+    headerBg: 'bg-gradient-to-r from-amber-500/10 to-emerald-600/10',
+  },
   space: {
     badge: 'bg-gradient-to-r from-indigo-600 to-fuchsia-700 text-white',
     text: 'text-indigo-700',
@@ -202,6 +210,8 @@ export function getCategoryDescription(input?: string): string {
       return 'Dive into cultural phenomena, social trends, arts, and modern society.';
     case 'health':
       return 'Wellness, medicine, and evidence-based advice for better living.';
+    case 'money':
+      return 'Personal finance, taxes, benefits, saving, and practical money decisions.';
     case 'space':
       return 'Astronomy, exploration, and the science of our universe.';
     case 'lifestyle':
