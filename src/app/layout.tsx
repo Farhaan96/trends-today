@@ -31,21 +31,19 @@ const display = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.trendstoday.ca'),
   title: {
-    default: 'Trends Today | Lower Mainland News and Events',
+    default: 'Trends Today | Surprising Facts, Money, Tech and BC',
     template: '%s | Trends Today',
   },
   description:
-    'Local news, transit, events, food, housing, and sports from Vancouver and the Lower Mainland.',
+    'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
   keywords: [
+    'surprising facts',
+    'psychology explainers',
+    'Canadian money basics',
+    'technology explainers',
+    'British Columbia news',
     'Lower Mainland news',
     'Vancouver news',
-    'Metro Vancouver events',
-    'TransLink updates',
-    'Vancouver restaurants',
-    'Lower Mainland housing',
-    'Surrey news',
-    'Burnaby news',
-    'Richmond news',
   ],
   authors: [
     {
@@ -55,7 +53,7 @@ export const metadata: Metadata = {
   ],
   creator: 'Trends Today',
   publisher: 'Trends Today',
-  category: 'Local News',
+  category: 'News',
   robots: {
     index: true,
     follow: true,
@@ -72,25 +70,25 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://www.trendstoday.ca',
     siteName: 'Trends Today',
-    title: 'Trends Today | Lower Mainland News and Events',
+    title: 'Trends Today | Surprising Facts, Money, Tech and BC',
     description:
-      'Useful local updates from Vancouver, Metro Vancouver, and the Fraser Valley.',
+      'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
     images: [
       {
         url: '/images/og-default.jpg',
         width: 1200,
         height: 630,
-        alt: 'Trends Today Lower Mainland news',
+        alt: 'Trends Today',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Trends Today | Lower Mainland News',
+    title: 'Trends Today | Surprising Facts, Money, Tech and BC',
     description:
-      'Local news, transit, events, food, housing, and sports from the Lower Mainland.',
-    site: '@trendstoday',
-    creator: '@trendstoday',
+      'Surprising facts, money basics, technology that matters, and what is big in BC.',
+    site: '@trendstodayca',
+    creator: '@trendstodayca',
     images: ['/images/twitter-card.jpg'],
   },
   verification: {
@@ -179,8 +177,19 @@ export default function RootLayout({
                 <span>trends today.</span>
               </Link>
               <p className="site-footer__statement">
-                Useful local reporting from Vancouver to the Fraser Valley.
+                Surprising facts, why we do what we do, money basics, technology
+                that matters, and what is big in BC.
               </p>
+            </div>
+            <div>
+              <p className="site-footer__group">More BC</p>
+              <nav className="site-footer__links" aria-label="More BC">
+                <Link href="/things-to-do">Things to do</Link>
+                <Link href="/food-drink">Food & drink</Link>
+                <Link href="/transit">Transit</Link>
+                <Link href="/housing">Housing</Link>
+                <Link href="/sports">Sports</Link>
+              </nav>
             </div>
             <nav className="site-footer__links" aria-label="Footer navigation">
               <Link href="/about">About</Link>

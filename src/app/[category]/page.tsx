@@ -12,6 +12,7 @@ import { formatArticleDate } from '@/lib/editorial';
 import { paginateItems } from '@/lib/pagination';
 import PaginationLinks from '@/components/ui/PaginationLinks';
 import EditorialImage from '@/components/editorial/EditorialImage';
+import { articlesForCategoryHub } from '@/lib/hub-articles';
 
 type Params = { category: string };
 
@@ -28,11 +29,20 @@ export async function generateMetadata({
   const key = getCategoryKey(category);
   const title = getCategoryLabel(key);
   const description = getCategoryDescription(key);
+  const posts = articlesForCategoryHub(key, await getAllArticles());
   return {
     title,
     description,
     alternates: {
       canonical: `/${key}`,
+    },
+    robots: {
+      index: posts.length > 0,
+      follow: true,
+      googleBot: {
+        index: posts.length > 0,
+        follow: true,
+      },
     },
   };
 }
@@ -51,11 +61,7 @@ export default async function CategoryPage({
 
   // Use category-based loader so pages work with content/science, content/culture, etc.
   const all = await getAllArticles();
-  const posts = all.filter(
-    (p) =>
-      (p.category || p.frontmatter?.category || '').toString().toLowerCase() ===
-      key
-  );
+  const posts = articlesForCategoryHub(key, all);
 
   const title = getCategoryLabel(key);
   const { items: pageArticles, pagination } = paginateItems(

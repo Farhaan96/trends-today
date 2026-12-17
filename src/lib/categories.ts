@@ -11,7 +11,17 @@ export type CategoryKey =
   | 'technology'
   | 'health'
   | 'space'
-  | 'lifestyle';
+  | 'lifestyle'
+  | 'facts'
+  | 'money';
+
+export const PILLAR_CATEGORIES = [
+  'facts',
+  'psychology',
+  'technology',
+  'money',
+  'local-news',
+] as const satisfies readonly CategoryKey[];
 
 export const LOCAL_NEWS_CATEGORIES: CategoryKey[] = [
   'local-news',
@@ -25,14 +35,13 @@ export const LOCAL_NEWS_CATEGORIES: CategoryKey[] = [
 export const LEGACY_CATEGORIES: CategoryKey[] = [
   'science',
   'culture',
-  'psychology',
-  'technology',
   'health',
   'space',
 ];
 
 export const CONTENT_CATEGORIES: CategoryKey[] = [
-  ...LOCAL_NEWS_CATEGORIES,
+  ...PILLAR_CATEGORIES,
+  ...LOCAL_NEWS_CATEGORIES.filter((category) => category !== 'local-news'),
   ...LEGACY_CATEGORIES,
 ];
 
@@ -40,8 +49,12 @@ export function isLocalNewsCategory(input?: string): boolean {
   return LOCAL_NEWS_CATEGORIES.includes(input as CategoryKey);
 }
 
+export function isPillarCategory(input?: string): boolean {
+  return (PILLAR_CATEGORIES as readonly string[]).includes(input || '');
+}
+
 const categoryLabels: Record<CategoryKey, string> = {
-  'local-news': 'Local News',
+  'local-news': 'BC',
   transit: 'Transit',
   'things-to-do': 'Things to Do',
   'food-drink': 'Food & Drink',
@@ -49,11 +62,13 @@ const categoryLabels: Record<CategoryKey, string> = {
   sports: 'Sports',
   science: 'Science',
   culture: 'Culture',
-  psychology: 'Psychology',
-  technology: 'Technology',
+  psychology: 'Mind',
+  technology: 'Tech',
   health: 'Health',
   space: 'Space',
   lifestyle: 'Lifestyle',
+  facts: 'Facts',
+  money: 'Money',
 };
 
 export function getCategoryLabel(input?: string): string {
@@ -61,12 +76,22 @@ export function getCategoryLabel(input?: string): string {
 }
 
 type Style = {
-  badge: string; // pill background + text
-  text: string; // text accent color
-  headerBg: string; // header/background accent gradient
+  badge: string;
+  text: string;
+  headerBg: string;
 };
 
 const styles: Record<CategoryKey, Style> = {
+  facts: {
+    badge: 'bg-amber-500 text-white',
+    text: 'text-amber-700',
+    headerBg: 'bg-amber-50',
+  },
+  money: {
+    badge: 'bg-emerald-600 text-white',
+    text: 'text-emerald-800',
+    headerBg: 'bg-emerald-50',
+  },
   'local-news': {
     badge: 'bg-red-600 text-white',
     text: 'text-red-700',
@@ -136,10 +161,8 @@ const styles: Record<CategoryKey, Style> = {
 
 export function getCategoryKey(input?: string): CategoryKey {
   const key = (input || '').toLowerCase();
-  // Backward-compatibility + aliases
   const alias = key === 'mystery' ? 'space' : key;
   if ((styles as Record<string, Style>)[alias]) return alias as CategoryKey;
-  // Fallback to technology as a sensible default
   return 'technology';
 }
 
@@ -147,10 +170,22 @@ export function getCategoryStyles(input?: string): Style {
   return styles[getCategoryKey(input)];
 }
 
+const pillarPromises: Record<(typeof PILLAR_CATEGORIES)[number], string> = {
+  facts: 'One surprising fact you can repeat, with the source named.',
+  psychology: 'Why people do what they do, grounded in published research.',
+  technology:
+    'Technology that changes a real decision, explained without the hype.',
+  money:
+    'Plain-language money basics for Canada. General information, not personal advice.',
+  'local-news': 'What changed in British Columbia that affects your day.',
+};
+
 export function getCategoryDescription(input?: string): string {
-  switch (getCategoryKey(input)) {
-    case 'local-news':
-      return 'The latest civic, community, weather, and service updates across the Lower Mainland.';
+  const key = getCategoryKey(input);
+  if (key in pillarPromises) {
+    return pillarPromises[key as keyof typeof pillarPromises];
+  }
+  switch (key) {
     case 'transit':
       return 'SkyTrain, bus, road, ferry, airport, and travel changes that affect your day.';
     case 'things-to-do':
@@ -165,10 +200,6 @@ export function getCategoryDescription(input?: string): string {
       return 'Breakthrough discoveries, research, and the science shaping tomorrow.';
     case 'culture':
       return 'Dive into cultural phenomena, social trends, arts, and modern society.';
-    case 'psychology':
-      return 'Human behavior, cognition, and the surprising science of the mind.';
-    case 'technology':
-      return 'Gadgets, AI, and innovations changing how we live and work.';
     case 'health':
       return 'Wellness, medicine, and evidence-based advice for better living.';
     case 'space':

@@ -10,8 +10,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import RelativeStamp from '@/components/editorial/RelativeStamp';
 
-const navigation = [
-  { name: 'Local news', href: '/local-news' },
+const moreBc = [
   { name: 'Things to do', href: '/things-to-do' },
   { name: 'Food & drink', href: '/food-drink' },
   { name: 'Transit', href: '/transit' },
@@ -21,8 +20,10 @@ const navigation = [
 
 export default function EditorialHeader({
   freshness,
+  navigation,
 }: {
   freshness?: { iso: string; label: string; editionDate?: string } | null;
+  navigation: { name: string; href: string }[];
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -105,6 +106,16 @@ export default function EditorialHeader({
           aria-label="Mobile navigation"
         >
           {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.name}
+            </Link>
+          ))}
+          <p className="tt-mobile-nav__group">More BC</p>
+          {moreBc.map((item) => (
             <Link
               key={item.href}
               href={item.href}

@@ -1,17 +1,10 @@
 'use client';
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   ArrowRightIcon,
-  ArrowLeftIcon,
   MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 import { formatArticleDate } from '@/lib/editorial';
@@ -22,48 +15,57 @@ import { paginateItems } from '@/lib/pagination';
 import {
   type LocalStory,
   ALL_CITIES,
+  civicHeadsUp,
   homepageImage,
+  pillarLead,
+  pillarRails,
   planHomepage,
   shortImageCredit,
   splitCityFilters,
   storyCity,
-  editorialPoster,
 } from '@/lib/cinematic-feed';
 
 export default function CinematicHome({
   stories,
+  pillarStories,
   asOf,
   latestHrefs,
   children,
 }: {
   stories: LocalStory[];
+  pillarStories: LocalStory[];
   asOf: string;
   latestHrefs: string[];
   children?: ReactNode;
 }) {
   const [now, setNow] = useState(asOf);
-  const [selected, setSelected] = useState(1);
   const [city, setCity] = useState(ALL_CITIES);
   const [citiesExpanded, setCitiesExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [count, setCount] = useState(9);
   const hero = useRef<HTMLDivElement>(null);
-  const swipe = useRef<number | null>(null);
   const credit = useRef<HTMLParagraphElement>(null);
   const creditProbe = useRef<HTMLSpanElement>(null);
   const [creditFull, setCreditFull] = useState(false);
+  const lead = pillarLead(pillarStories);
   const plan = planHomepage({
-    stories,
+    stories: lead
+      ? stories.filter((story) => story.href !== lead.href)
+      : stories,
     latestHrefs,
     now,
     city,
     query,
     count,
+    reserveLead: false,
   });
+  const headsUp = civicHeadsUp(stories, now);
+  const rails = pillarRails(
+    lead
+      ? pillarStories.filter((story) => story.href !== lead.href)
+      : pillarStories
+  );
   const {
-    hero: lead,
-    travel: transit,
-    events,
     resultCount,
     allMatchingShownAbove,
     featuredLead,
@@ -71,8 +73,6 @@ export default function CinematicHome({
     gridStories,
     hasMore,
   } = plan;
-  const index = events.length ? selected % events.length : 0;
-  const current = events[index];
   const leadImage = lead ? homepageImage(lead) : undefined;
   // An official map or photo leads the page square: the pointer tilt and the
   // scroll parallax stay off so nothing skews the artwork or its legend.
@@ -139,10 +139,6 @@ export default function CinematicHome({
     };
   }, []);
 
-  const move = (delta: number) =>
-    setSelected((value) =>
-      events.length ? (value + delta + events.length) % events.length : 0
-    );
   const date = (value?: string) => formatArticleDate(value);
 
   return (
@@ -151,7 +147,7 @@ export default function CinematicHome({
         <section className="cover" aria-labelledby="cover-heading" ref={hero}>
           <div className="cover__inner">
             <div className="cover__copy">
-              <p className="eyebrow">Your Lower Mainland, today</p>
+              <p className="eyebrow">{getCategoryLabel(lead.category)}</p>
               <h1 id="cover-heading">
                 Good things. <br />
                 Close to <br />
@@ -296,181 +292,60 @@ export default function CinematicHome({
 
       {children}
 
-      {transit.length > 0 && (
-        <section className="travel-brief" aria-labelledby="travel-heading">
-          <div className="travel-brief__inner">
-            <h2 id="travel-heading">
-              Before you <br />
-              head out.
-            </h2>
-            {transit.map((story) => {
-              const image = homepageImage(story);
-              return (
-                <article key={story.href}>
-                  <Link href={story.href} className="travel-brief__link">
-                    <StoryThumb
-                      image={image.src}
-                      category={story.category}
-                      illustration={image.illustration}
-                      fit={image.fit}
-                      straight={image.straight}
-                      className="travel-brief__thumb"
-                      sizes="(max-width: 560px) calc(100vw - 44px), (max-width: 800px) 45vw, 30vw"
-                    />
-                    <span className="eyebrow">{storyCity(story)}</span>
-                    <div className="travel-brief__title-row">
-                      <h3>{story.title}</h3>
-                      <ArrowRightIcon />
-                    </div>
-                    <span className="travel-brief__description">
-                      {story.description}
-                    </span>
-                    <time dateTime={story.publishedAt}>
-                      {date(story.publishedAt)}
-                    </time>
-                  </Link>
-                </article>
-              );
-            })}
+      {headsUp && (
+        <aside className="heads-up" aria-label="Heads up, BC">
+          <div className="heads-up__inner">
+            <p className="heads-up__label">Heads up, BC</p>
+            <Link href={headsUp.href}>{headsUp.title}</Link>
+            <time dateTime={headsUp.publishedAt}>
+              {date(headsUp.publishedAt)}
+            </time>
           </div>
-        </section>
+        </aside>
       )}
 
-      {events.length > 0 && (
-        <section
-          id="weekend"
-          className="weekend"
-          aria-labelledby="weekend-heading"
-        >
-          <div className="weekend__heading">
-            <div>
-              <p className="eyebrow">Things to do</p>
-              <h2 id="weekend-heading">Your weekend, sorted.</h2>
-            </div>
-            <div>
-              <p>
-                Food, festivals and a few
-                <br />
-                good reasons to get out.
-              </p>
-              <Link href="/things-to-do">
-                Explore things to do
-                <ArrowRightIcon />
-              </Link>
-            </div>
-          </div>
-          <div
-            className="poster-gallery"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Upcoming local events"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                move(1);
-              }
-              if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                move(-1);
-              }
-            }}
-            onPointerDown={(event) => {
-              swipe.current = event.clientX;
-            }}
-            onPointerUp={(event) => {
-              if (
-                swipe.current !== null &&
-                Math.abs(event.clientX - swipe.current) > 45
-              )
-                move(event.clientX < swipe.current ? 1 : -1);
-              swipe.current = null;
-            }}
-            onPointerCancel={() => {
-              swipe.current = null;
-            }}
-          >
-            {events.map((story, itemIndex) => {
-              let offset = (itemIndex - index + events.length) % events.length;
-              if (offset > events.length / 2) offset -= events.length;
-              const poster = editorialPoster(story);
-              return (
-                <Link
-                  key={story.href}
-                  href={story.href}
-                  className={`event-poster ${offset === 0 ? 'is-selected' : ''}`}
-                  style={
-                    {
-                      '--offset': offset,
-                      '--distance': Math.abs(offset),
-                      zIndex: 10 - Math.abs(offset),
-                    } as CSSProperties
-                  }
-                  aria-label={story.title}
-                  tabIndex={Math.abs(offset) > 1 ? -1 : 0}
-                  aria-hidden={Math.abs(offset) > 1 || undefined}
-                >
-                  {poster ? (
-                    <Image
-                      src={poster}
-                      alt=""
-                      fill
-                      sizes="(max-width: 760px) 65vw, 30vw"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div className="event-poster__fallback">
-                      <span>{storyCity(story)}</span>
-                      <h3>{story.title}</h3>
-                      <p>Through {date(story.eventEndDate)}</p>
-                      <ArrowRightIcon />
-                    </div>
-                  )}
-                  <time
-                    className="event-poster__date"
-                    dateTime={story.publishedAt}
-                  >
-                    {date(story.publishedAt)}
-                  </time>
+      {rails.length > 0 && (
+        <div className="pillar-rails">
+          {rails.map((rail) => (
+            <section
+              key={rail.category}
+              className="pillar-rail"
+              aria-labelledby={`pillar-${rail.category}`}
+            >
+              <div className="pillar-rail__heading">
+                <h2 id={`pillar-${rail.category}`}>{rail.title}</h2>
+                <Link href={rail.href}>
+                  See all
+                  <ArrowRightIcon />
                 </Link>
-              );
-            })}
-          </div>
-          <div className="gallery-controls">
-            <button
-              className="round-button"
-              type="button"
-              aria-label="Previous event"
-              disabled={events.length < 2}
-              onClick={() => move(-1)}
-            >
-              <ArrowLeftIcon />
-            </button>
-            <div>
-              <p className="gallery-count" aria-live="polite">
-                {String(index + 1).padStart(2, '0')}{' '}
-                <span>/ {String(events.length).padStart(2, '0')}</span>
-              </p>
-              <Link href={current.href} className="gallery-detail">
-                View event details
-                <ArrowRightIcon />
-              </Link>
-            </div>
-            <button
-              className="round-button"
-              type="button"
-              aria-label="Next event"
-              disabled={events.length < 2}
-              onClick={() => move(1)}
-            >
-              <ArrowRightIcon />
-            </button>
-          </div>
-          <p className="gallery-caption">
-            {current.title}
-            <span>Editorial event artwork by Trends Today</span>
-          </p>
-        </section>
+              </div>
+              <div className="pillar-rail__list">
+                {rail.stories.map((story) => {
+                  const image = homepageImage(story);
+                  return (
+                    <article key={story.href}>
+                      <Link href={story.href}>
+                        <StoryThumb
+                          image={image.src}
+                          category={story.category}
+                          illustration={image.illustration}
+                          fit={image.fit}
+                          straight={image.straight}
+                          className="pillar-rail__thumb"
+                          sizes="(max-width: 800px) calc(100vw - 44px), 30vw"
+                        />
+                        <span className="eyebrow">
+                          {getCategoryLabel(story.category)}
+                        </span>
+                        <h3>{story.title}</h3>
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
       )}
 
       <section

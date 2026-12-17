@@ -123,7 +123,7 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold">Social Media</h3>
                   <div className="space-y-1 text-gray-600">
-                    <p>Twitter: @trendstoday</p>
+                    <p>X: @trendstodayca</p>
                     <p>LinkedIn: /company/trends-today</p>
                   </div>
                 </div>

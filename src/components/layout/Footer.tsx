@@ -30,7 +30,7 @@ export default function Footer() {
               {/* Social Media Links */}
               <div className="flex space-x-4">
                 <a
-                  href="https://twitter.com/trendstoday"
+                  href="https://x.com/trendstodayca"
                   className="text-gray-900 hover:text-blue-400 transition-colors"
                 >
                   <span className="sr-only">Twitter</span>
@@ -56,7 +56,7 @@ export default function Footer() {
                   </svg>
                 </a>
                 <a
-                  href="https://youtube.com/@trendstoday"
+                  href="https://youtube.com/@trendstodayca"
                   className="text-gray-900 hover:text-red-500 transition-colors"
                 >
                   <span className="sr-only">YouTube</span>

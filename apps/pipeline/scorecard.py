@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 VALID_CATEGORIES = {
     'local-news', 'transit', 'things-to-do', 'food-drink', 'housing', 'sports',
     'science', 'culture', 'psychology', 'technology', 'health', 'space',
+    'facts', 'money',
 }
 
 

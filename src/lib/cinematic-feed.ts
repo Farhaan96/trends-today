@@ -292,6 +292,72 @@ export interface HomepagePlanInput {
   city: string;
   query: string;
   count: number;
+  reserveLead?: boolean;
+}
+
+export const PILLAR_RAILS = [
+  { category: 'facts', title: 'Did you know?', href: '/facts' },
+  { category: 'psychology', title: 'Why we do that', href: '/psychology' },
+  { category: 'money', title: 'Money basics', href: '/money' },
+  { category: 'technology', title: 'Tech that matters', href: '/technology' },
+  { category: 'local-news', title: 'Big in BC', href: '/local-news' },
+] as const;
+
+export const PILLAR_NAV = [
+  { name: 'Facts', href: '/facts', category: 'facts' },
+  { name: 'Mind', href: '/psychology', category: 'psychology' },
+  { name: 'Tech', href: '/technology', category: 'technology' },
+  { name: 'Money', href: '/money', category: 'money' },
+  { name: 'BC', href: '/local-news', category: 'local-news' },
+] as const;
+
+const PILLAR_CATEGORY_SET = new Set<string>(
+  PILLAR_RAILS.map((rail) => rail.category)
+);
+
+const CIVIC_HEADS_UP_CATEGORIES = new Set(['local-news', 'transit']);
+
+export function pillarLead(stories: LocalStory[]): LocalStory | undefined {
+  return stories.find((story) => PILLAR_CATEGORY_SET.has(story.category));
+}
+
+export function pillarRails(stories: LocalStory[], limit = 3) {
+  const size = Math.max(0, Math.floor(limit));
+  return PILLAR_RAILS.map((rail) => ({
+    ...rail,
+    stories: stories
+      .filter((story) => story.category === rail.category)
+      .slice(0, size),
+  })).filter((rail) => rail.stories.length > 0);
+}
+
+export function visiblePillarNav(categories: Iterable<string>) {
+  const present = new Set(categories);
+  return PILLAR_NAV.filter((item) => present.has(item.category)).map(
+    ({ name, href }) => ({ name, href })
+  );
+}
+
+export function civicHeadsUp(
+  stories: LocalStory[],
+  now: string
+): LocalStory | undefined {
+  const nowMs = Date.parse(now);
+  if (!Number.isFinite(nowMs)) return undefined;
+  let chosen: LocalStory | undefined;
+  let chosenAt = Number.NEGATIVE_INFINITY;
+  for (const story of stories) {
+    if (!CIVIC_HEADS_UP_CATEGORIES.has(story.category)) continue;
+    const published = Date.parse(story.publishedAt || '');
+    if (!Number.isFinite(published)) continue;
+    const age = nowMs - published;
+    if (age < 0 || age >= 48 * 60 * 60 * 1000) continue;
+    if (published > chosenAt) {
+      chosen = story;
+      chosenAt = published;
+    }
+  }
+  return chosen;
 }
 
 export interface HomepagePlan {
@@ -321,7 +387,7 @@ function uniqueStories(stories: LocalStory[]): LocalStory[] {
 
 export function planHomepage(input: HomepagePlanInput): HomepagePlan {
   const stories = uniqueStories(input.stories);
-  const hero = stories[0];
+  const hero = input.reserveLead === false ? undefined : stories[0];
   const shownAboveHrefs = new Set<string>();
   if (hero) shownAboveHrefs.add(hero.href);
 
@@ -332,22 +398,8 @@ export function planHomepage(input: HomepagePlanInput): HomepagePlan {
     shownAboveHrefs.add(href);
   }
 
-  const reservedFeatured = splitFeaturedStories(stories, 0, shownAboveHrefs);
-  const travelExclusions = new Set(shownAboveHrefs);
-  if (reservedFeatured.lead) {
-    travelExclusions.add(reservedFeatured.lead.href);
-  }
-  for (const story of reservedFeatured.secondaries) {
-    travelExclusions.add(story.href);
-  }
-
-  const travel = pickTravelStories(stories, travelExclusions);
-  for (const story of travel) shownAboveHrefs.add(story.href);
-
-  const events = activeEvents(stories, input.now)
-    .filter((story) => !shownAboveHrefs.has(story.href))
-    .slice(0, 6);
-  for (const story of events) shownAboveHrefs.add(story.href);
+  const travel: LocalStory[] = [];
+  const events: LocalStory[] = [];
 
   const results = filterStories(stories, input.city, input.query);
   const availableResults = results.filter(

@@ -290,21 +290,35 @@ test('fallback labels match the section chips', () => {
   );
 });
 
-test('category chips use the six live section routes', () => {
+test('category chips use the pillar routes that have stories', () => {
   const header = readFileSync(
     new URL('../src/components/editorial/EditorialHeader.tsx', import.meta.url),
     'utf8'
   );
+  const feed = readFileSync(
+    new URL('../src/lib/cinematic-feed.ts', import.meta.url),
+    'utf8'
+  );
   const chips = [
-    ['Local news', '/local-news'],
-    ['Things to do', '/things-to-do'],
-    ['Food & drink', '/food-drink'],
-    ['Transit', '/transit'],
-    ['Housing', '/housing'],
-    ['Sports', '/sports'],
+    ['Facts', '/facts'],
+    ['Mind', '/psychology'],
+    ['Tech', '/technology'],
+    ['Money', '/money'],
+    ['BC', '/local-news'],
   ];
   for (const [label, href] of chips) {
-    assert.equal(header.includes(`name: '${label}'`), true);
+    assert.equal(feed.includes(`name: '${label}'`), true);
+    assert.equal(feed.includes(`href: '${href}'`), true);
+  }
+  assert.equal(header.includes('navigation.map'), true);
+  assert.equal(header.includes('More BC'), true);
+  for (const href of [
+    '/things-to-do',
+    '/food-drink',
+    '/transit',
+    '/housing',
+    '/sports',
+  ]) {
     assert.equal(header.includes(`href: '${href}'`), true);
   }
 });
@@ -324,7 +338,7 @@ test('the Today block renders after the homepage cover heading', () => {
   assert.ok(open !== -1 && brief > open && close > brief);
   const cover = home.indexOf('id="cover-heading"');
   const slot = home.indexOf('{children}');
-  const nextSection = home.indexOf('travel-brief');
+  const nextSection = home.indexOf('className="heads-up"');
   assert.ok(cover !== -1 && slot > cover && nextSection > slot);
 });
 
@@ -350,6 +364,35 @@ test('the hero keeps official source art straight and credits it short', () => {
   );
   assert.match(straightRule.slice(0, 200), /transform: none/);
   assert.ok(css.includes('.cover__frame--straight .cover__caption'));
+});
+
+test('phone lead caption uses the desktop ink color on the cream card', () => {
+  const css = readFileSync(
+    new URL('../src/app/cinematic.css', import.meta.url),
+    'utf8'
+  );
+  const rule = (block, selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{`).exec(block);
+    assert.ok(match, selector);
+    return block.slice(match.index, block.indexOf('}', match.index));
+  };
+  const phone = css.slice(css.indexOf('@media (max-width: 640px)'));
+  assert.match(rule(phone, '.cover__caption'), /color:\s*var\(--tt-ink\)/);
+  assert.match(rule(phone, '.cover__caption h2'), /color:\s*var\(--tt-ink\)/);
+  assert.match(rule(phone, '.cover__caption .eyebrow'), /color:\s*#9b382b/);
+  assert.match(rule(phone, '.cover__stamp time'), /color:\s*#3c4640/);
+  assert.equal(
+    rule(phone, '.cover__caption').includes('var(--tt-paper)'),
+    false
+  );
+  assert.equal(
+    rule(phone, '.cover__caption h2').includes('var(--tt-paper)'),
+    false
+  );
+  const desktop = rule(css.slice(0, css.indexOf('@media')), '.cover__caption');
+  assert.match(desktop, /background:\s*var\(--tt-paper\)/);
+  assert.equal(/color:/.test(desktop), false);
 });
 
 test('homepage metadata is limited to the existing canonical path', () => {
