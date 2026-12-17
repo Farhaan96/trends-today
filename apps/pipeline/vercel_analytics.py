@@ -30,6 +30,8 @@ ARTICLE_CATEGORIES = {
     'health',
     'psychology',
     'culture',
+    'facts',
+    'money',
 }
 MISSING_COMMERCIAL_FIELDS = [
     'engaged sessions',

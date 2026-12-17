@@ -21,19 +21,14 @@ module.exports = {
         'archaeological breakthrough',
       ],
       longTailPatterns: [
-        'scientists discover {finding} that changes everything about {field}',
-        'new study reveals surprising link between {topic1} and {topic2}',
-        'breakthrough in {field} could revolutionize {industry} by 2026',
-        'why {scientific_concept} proves Einstein was right about {theory}',
-        '{university} researchers shocked by {unexpected_discovery}',
+        'what {finding} means for {field}',
+        'what a new study found about {topic1} and {topic2}',
+        'how a {field} result could change {industry}',
+        'what {scientific_concept} shows about {theory}',
+        'what {university} researchers reported about {unexpected_discovery}',
       ],
       aiImageStyle:
         'abstract scientific visualization, cosmic nebula, molecular structures, laboratory aesthetics, quantum particles',
-      curiosityGapHeadlines: [
-        "The {discovery} That Scientists Say Shouldn't Exist",
-        'This {finding} Changes Everything We Know About {topic}',
-        "Scientists Can't Explain This {phenomenon} - Here's Why It Matters",
-      ],
     },
 
     // Culture & Society
@@ -50,19 +45,14 @@ module.exports = {
         'generational differences',
       ],
       longTailPatterns: [
-        'how gen z is completely changing {industry} in 2025',
-        'why {cultural_trend} is becoming the new normal',
-        'the rise of {phenomenon} and what it means for {demographic}',
-        "inside the {movement} that's reshaping {aspect_of_life}",
-        'why {country} does {practice} differently than everyone else',
+        'how {demographic} is changing {industry}',
+        'why {cultural_trend} is spreading',
+        'what {phenomenon} means for {demographic}',
+        'how {movement} is changing {aspect_of_life}',
+        'how {country} handles {practice}',
       ],
       aiImageStyle:
         'cultural mosaic, social connection visualization, diverse representation, modern urban aesthetics, trending symbols',
-      curiosityGapHeadlines: [
-        "The {trend} That's Quietly Taking Over {industry}",
-        'Why {demographic} Is Abandoning {old_practice} for {new_practice}',
-        'The Hidden Reason {cultural_shift} Is Happening Now',
-      ],
     },
 
     // Psychology & Mind
@@ -79,19 +69,14 @@ module.exports = {
         'subconscious mind secrets',
       ],
       longTailPatterns: [
-        'the psychology behind why we {common_behavior}',
-        'what your {trait} says about your {characteristic}',
-        'why {percentage}% of people {behavior} without realizing it',
-        'the hidden psychological reason you {action}',
-        'how {mental_process} secretly controls your {daily_activity}',
+        'what research says about why people {common_behavior}',
+        'what studies report about {trait} and {characteristic}',
+        'what share of people {behavior}, according to the study',
+        'what the research says about {action}',
+        'how {mental_process} relates to {daily_activity}',
       ],
       aiImageStyle:
         'abstract mind visualization, neural pathways, emotional spectrum, consciousness representation, surreal mental landscape',
-      curiosityGapHeadlines: [
-        'The Psychological Trick That {outcome} Every Time',
-        'What {behavior} Reveals About Your Hidden Personality',
-        'The Surprising Reason Your Brain {mental_process}',
-      ],
     },
 
     // Technology & Innovation
@@ -108,19 +93,14 @@ module.exports = {
         'future of technology',
       ],
       longTailPatterns: [
-        'how {new_tech} will completely change {industry} by 2026',
-        "why {company}'s new {product} beats {competitor} hands down",
-        'what {technology} means for the future of {field}',
-        'is {tech_product} worth the hype in 2025 honest review',
-        'best {product_category} under ${price} that actually deliver',
+        'how {new_tech} is being used in {industry}',
+        'how {company} {product} compares with {competitor}',
+        'what {technology} changes for {field}',
+        'what {tech_product} does and what it does not do',
+        'which {product_category} under ${price} meet the stated criteria',
       ],
       aiImageStyle:
         'futuristic tech visualization, circuit board abstract, AI neural networks, innovation flow, cyberpunk aesthetics',
-      curiosityGapHeadlines: [
-        'The {technology} That Makes {old_tech} Obsolete',
-        'Why {tech_company} Just Changed {industry} Forever',
-        'The Hidden Feature in {product} That Changes Everything',
-      ],
     },
 
     // Health & Wellness
@@ -137,19 +117,14 @@ module.exports = {
         'longevity secrets',
       ],
       longTailPatterns: [
-        'surprising health benefits of {common_thing} scientists just discovered',
-        'why {food_or_habit} might be {more/less} healthy than you think',
-        'new research shows {supplement} can {benefit} in just {timeframe}',
-        'the {time} {practice} that {health_benefit} according to doctors',
-        'what {symptom} really means according to medical experts',
+        'what studies report about {common_thing}',
+        'what the evidence says about {food_or_habit}',
+        'what research measured for {supplement} over {timeframe}',
+        'what {practice} is linked to {health_benefit} in the cited study',
+        'how clinicians describe {symptom}',
       ],
       aiImageStyle:
         'wellness visualization, organic flowing forms, medical innovation, healthy lifestyle abstract, vitality representation',
-      curiosityGapHeadlines: [
-        'The {common_food} That Doctors Say You Should Never Eat',
-        'This {simple_habit} Adds 10 Years to Your Life',
-        'The Hidden Health Risk in {everyday_item} No One Talks About',
-      ],
     },
 
     // Space & Astronomy
@@ -166,19 +141,14 @@ module.exports = {
         'black hole mystery solved',
       ],
       longTailPatterns: [
-        'NASA discovers {phenomenon} that defies known laws of physics',
-        'James Webb telescope reveals {discovery} about {cosmic_object}',
-        'why {planet_or_moon} could harbor alien life according to scientists',
-        'breakthrough in {space_technology} brings Mars colony closer to reality',
-        "astronomers baffled by {observation} that shouldn't be possible",
+        'what NASA reported about {phenomenon}',
+        'what the James Webb telescope measured about {cosmic_object}',
+        'what researchers have and have not found about life on {planet_or_moon}',
+        'where {space_technology} stands for a Mars mission',
+        'what astronomers measured in {observation}',
       ],
       aiImageStyle:
         'cosmic nebula visualization, deep space imagery, planetary surfaces, galaxy formations, astronomical phenomena',
-      curiosityGapHeadlines: [
-        "The {space_object} That Shouldn't Exist According to Physics",
-        "NASA's {discovery} Changes Everything About {space_topic}",
-        'The Impossible {phenomenon} That Has Astronomers Questioning Reality',
-      ],
     },
   },
 
@@ -191,11 +161,11 @@ module.exports = {
     'when will {future_event} happen according to experts',
     'where to find best {product} under {price} in 2025',
 
-    // Discovery patterns (curiosity gap)
-    '{number}-year-old {discovery} found in {location} changes everything',
-    'scientists discover {finding} that could change {field} forever',
-    'new study reveals {surprising_fact} about {topic} no one expected',
-    'researchers shocked by {discovery} that defies {established_theory}',
+    // Source-led patterns
+    'what a {number}-year-old {discovery} in {location} shows',
+    'what researchers reported about {finding} in {field}',
+    'what a new study measured about {topic}',
+    'how {discovery} compares with {established_theory}',
 
     // Comparison patterns (high commercial intent)
     '{product1} vs {product2} which is better for {use_case}',
@@ -280,7 +250,7 @@ module.exports = {
         'surprising fact',
         'personal anecdote',
       ],
-      purpose: 'Create curiosity gap and emotional connection',
+      purpose: 'State the useful point in plain language',
     },
     discovery: {
       type: 'context',

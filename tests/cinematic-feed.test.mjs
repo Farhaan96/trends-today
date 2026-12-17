@@ -26,9 +26,12 @@ compiled = compiled.replace(
 const {
   activeEvents,
   filterStories,
+  civicHeadsUp,
   editorialPoster,
   homepageImage,
   isStraightSource,
+  pillarLead,
+  pillarRails,
   planHomepage,
   pickTravelStories,
   rankedStoryCities,
@@ -571,11 +574,98 @@ test('city and query filters keep matching stories unique', () => {
 test('a filter fully claimed above returns the status flag', () => {
   const filtered = homepagePlan({
     city: 'Surrey',
-    query: 'claimed',
+    query: 'Claimed match hero',
     count: 9,
   });
-  assert.equal(filtered.resultCount, 4);
+  assert.equal(filtered.resultCount, 1);
   assert.equal(filtered.allMatchingShownAbove, true);
   assert.equal(filtered.featuredLead, undefined);
   assert.deepEqual(filtered.gridStories, []);
+});
+
+test('pillar lead and rails follow the five sections', () => {
+  const stories = [
+    { href: '/transit/road', category: 'transit', title: 'Road' },
+    { href: '/facts/trees', category: 'facts', title: 'Trees' },
+    { href: '/money/tfsa', category: 'money', title: 'TFSA' },
+    { href: '/local-news/surrey', category: 'local-news', title: 'Surrey' },
+  ];
+  assert.equal(pillarLead(stories).href, '/facts/trees');
+  const rails = pillarRails(stories, 3);
+  assert.deepEqual(
+    rails.map((rail) => rail.title),
+    [
+      'Did you know?',
+      'Why we do that',
+      'Money basics',
+      'Tech that matters',
+      'Big in BC',
+    ]
+  );
+  assert.deepEqual(
+    rails
+      .find((rail) => rail.category === 'facts')
+      .stories.map((story) => story.href),
+    ['/facts/trees']
+  );
+  assert.equal(
+    rails.find((rail) => rail.category === 'psychology').stories.length,
+    0
+  );
+});
+
+test('Heads up, BC uses a fixed clock and literal ages', () => {
+  const now = '2026-12-17T15:00:00.000Z';
+  const under48h = '2026-12-15T15:00:00.001Z';
+  const exact48h = '2026-12-15T15:00:00.000Z';
+  const over48h = '2026-12-15T14:59:59.000Z';
+  const future = '2026-12-17T15:00:00.001Z';
+  const stories = [
+    {
+      href: '/facts/fresh-fact',
+      category: 'facts',
+      title: 'A fact',
+      publishedAt: under48h,
+    },
+    {
+      href: '/local-news/exact',
+      category: 'local-news',
+      title: 'Exact 48 hours',
+      publishedAt: exact48h,
+    },
+    {
+      href: '/transit/stale',
+      category: 'transit',
+      title: 'Older than 48 hours',
+      publishedAt: over48h,
+    },
+    {
+      href: '/local-news/future',
+      category: 'local-news',
+      title: 'Not published yet',
+      publishedAt: future,
+    },
+  ];
+  assert.equal(civicHeadsUp(stories, now), undefined);
+  assert.equal(
+    civicHeadsUp(
+      [
+        ...stories,
+        {
+          href: '/transit/fresh',
+          category: 'transit',
+          title: 'Bridge closure',
+          publishedAt: under48h,
+        },
+        {
+          href: '/local-news/newer',
+          category: 'local-news',
+          title: 'Newer civic note',
+          publishedAt: '2026-12-16T15:00:00.000Z',
+        },
+      ],
+      now
+    ).href,
+    '/local-news/newer'
+  );
 });

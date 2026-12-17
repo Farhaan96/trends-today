@@ -275,6 +275,7 @@ class MDXStaticPublisher(PublisherAdapter):
 
     VALID_CATEGORIES = {
         'science', 'culture', 'psychology', 'technology', 'health', 'space',
+        'facts', 'money',
         'local-news', 'transit', 'things-to-do', 'food-drink', 'housing', 'sports'
     }
 
@@ -312,6 +313,8 @@ class MDXStaticPublisher(PublisherAdapter):
                 'imageLicense': image.get('license', ''),
                 'imageLicenseUrl': image.get('licenseUrl', ''),
                 'imageSourceType': image.get('sourceType', ''),
+                'imageType': article.get('imageType') or image.get('imageType') or '',
+                'heroStyle': article.get('heroStyle') or image.get('heroStyle') or '',
                 'imageRelevanceConfirmed': bool(image.get('relevanceConfirmed', False)),
                 'tags': article.get('tags', ['technology']),
                 'category': category,
@@ -334,6 +337,9 @@ class MDXStaticPublisher(PublisherAdapter):
                 'manualApprovalRecorded': bool(article.get('manualApprovalRecorded')),
             }
             frontmatter['status'] = 'release-candidate'
+            for optional in ('imageType', 'heroStyle'):
+                if not frontmatter.get(optional):
+                    frontmatter.pop(optional, None)
             
             # Process body to replace internal link placeholders
             body = article['body_mdx']

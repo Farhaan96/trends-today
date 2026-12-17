@@ -56,13 +56,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const paginatedResult = paginateItems(posts, page, 12, '');
   const baseTitle = localDeskIsLive
-    ? 'Trends Today | Lower Mainland News and Things to Do'
+    ? 'Trends Today | Surprising Facts, Money, Tech and BC'
     : 'Trends Today | Article Archive';
 
   return {
     ...generatePaginationMetadata(paginatedResult.pagination, '', baseTitle),
     description: localDeskIsLive
-      ? `Page ${page} of local news, transit updates, events, food, housing, and sports across the Lower Mainland.`
+      ? `Page ${page} of surprising facts, money basics, technology, and British Columbia news.`
       : `Page ${page} of the existing Trends Today article archive.`,
     openGraph: {
       title: `Page ${page} | Trends Today`,

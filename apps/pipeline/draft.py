@@ -30,13 +30,48 @@ STYLE_GUIDE = """
   or steps, provide the concrete answer in a clearly named section
 - Open with the confirmed news and who it affects
 - Bold only the numbers, dates, institutions, and details that matter
-- Use periods and commas for rhythm; do not use em dashes
+- Use periods and commas for rhythm; do not use em dashes or en dashes
 - Ground every claim in the provided sources; do not invent statistics
 - Add an internal link only when a published article directly helps the reader
 - End with what residents should watch or do next
 - Leave readers with a specific next step, date, decision, or unanswered local question
 - End with a ## Sources section containing every provided source URL
 """
+
+PILLAR_BRIEFS = {
+    'facts': (
+        'You are writing a Facts piece for Trends Today. '
+        'Give the reader one surprising fact they can repeat, and name the primary source. '
+        'Write a plain headline that states the fact. Do not use a curiosity-gap headline.'
+    ),
+    'psychology': (
+        'You are writing a Mind piece for Trends Today about why people do what they do. '
+        'Ground the explanation in published research and include a DOI.'
+    ),
+    'technology': (
+        'You are writing a Tech piece for Trends Today about technology that changes a real decision. '
+        'Skip product hype.'
+    ),
+    'money': (
+        'You are writing a Money basics piece for Trends Today for a reader in Canada. '
+        'Use a CRA, FCAC, Bank of Canada, or CAFC source. '
+        'Include this sentence: This is general information, not personal advice.'
+    ),
+    'local-news': (
+        'You are writing a BC piece for Trends Today about what changed in British Columbia '
+        "and how it affects a resident's day."
+    ),
+}
+
+
+def pillar_brief(category: str) -> str:
+    """One-line desk brief for a pillar. Unknown sections stay on the five-pillar site."""
+    key = str(category or '').strip().lower()
+    return PILLAR_BRIEFS.get(
+        key,
+        'You are writing for Trends Today across Facts, Mind, Tech, Money, and BC.',
+    )
+
 
 class ArticleDrafter:
     def __init__(self):
@@ -45,15 +80,15 @@ class ArticleDrafter:
         self.gemini_key = os.getenv('GOOGLE_GEMINI_API_KEY')
         self.primary_llm = os.getenv('PRIMARY_LLM', 'claude')
         
-    def _build_prompt(self, topic: str, sources: List[Dict]) -> str:
+    def _build_prompt(self, topic: str, sources: List[Dict], category: str = None) -> str:
         """Build the article generation prompt"""
         source_text = "\n".join([
             f"- {s.get('title', 'Source')} ({s.get('url', 'URL unavailable')}): {s['snippet'][:300]}"
             for s in sources[:5]
         ])
 
-        return f"""You are writing for Trends Today, a Lower Mainland local-news publication.
-Write an original, practical update on:
+        return f"""{pillar_brief(category)}
+Write an original piece on:
 {topic}
 
 Use only the angle and details the sources support. Do not pad a short update into a long
@@ -100,7 +135,7 @@ Return ONLY a JSON object with these keys:
             logger.error(f"claude CLI error: {e}")
         return None
 
-    def draft_claude(self, topic: str, sources: List[Dict]) -> Optional[Dict]:
+    def draft_claude(self, topic: str, sources: List[Dict], category: str = None) -> Optional[Dict]:
         """Generate with Claude — local Claude CLI (Max subscription) first,
         Anthropic API as fallback."""
         _system = (
@@ -108,7 +143,7 @@ Return ONLY a JSON object with these keys:
             'object matching the requested schema. No prose, no markdown code '
             'fences, no commentary outside the JSON.'
         )
-        _cli = self._claude_cli(_system, self._build_prompt(topic, sources))
+        _cli = self._claude_cli(_system, self._build_prompt(topic, sources, category))
         if _cli:
             try:
                 return json.loads(self._strip_json(_cli))
@@ -136,7 +171,7 @@ Return ONLY a JSON object with these keys:
                     ),
                     'messages': [{
                         'role': 'user',
-                        'content': self._build_prompt(topic, sources)
+                        'content': self._build_prompt(topic, sources, category)
                     }],
                     'temperature': 0.7
                 },
@@ -159,7 +194,7 @@ Return ONLY a JSON object with these keys:
         
         return None
     
-    def draft_openai(self, topic: str, sources: List[Dict]) -> Optional[Dict]:
+    def draft_openai(self, topic: str, sources: List[Dict], category: str = None) -> Optional[Dict]:
         """Generate with OpenAI GPT"""
         if not self.openai_key:
             return None
@@ -175,7 +210,7 @@ Return ONLY a JSON object with these keys:
                     'model': 'gpt-3.5-turbo',
                     'messages': [
                         {'role': 'system', 'content': 'You are a tech reporter. Write engaging, factual explainers.'},
-                        {'role': 'user', 'content': self._build_prompt(topic, sources)}
+                        {'role': 'user', 'content': self._build_prompt(topic, sources, category)}
                     ],
                     'temperature': 0.7,
                     'max_tokens': 2000,
@@ -193,7 +228,7 @@ Return ONLY a JSON object with these keys:
         
         return None
     
-    def draft_gemini(self, topic: str, sources: List[Dict]) -> Optional[Dict]:
+    def draft_gemini(self, topic: str, sources: List[Dict], category: str = None) -> Optional[Dict]:
         """Generate with Google Gemini"""
         if not self.gemini_key:
             return None
@@ -205,7 +240,7 @@ Return ONLY a JSON object with these keys:
                 json={
                     'contents': [{
                         'parts': [{
-                            'text': self._build_prompt(topic, sources)
+                            'text': self._build_prompt(topic, sources, category)
                         }]
                     }],
                     'generationConfig': {
@@ -260,25 +295,25 @@ Return ONLY a JSON object with these keys:
             'tags': ['tech', 'news', 'innovation']
         }
     
-    def draft(self, topic: str, sources: List[Dict]) -> Optional[Dict]:
+    def draft(self, topic: str, sources: List[Dict], category: str = None) -> Optional[Dict]:
         """Main drafting with fallbacks"""
         article = None
         
         # Try primary LLM first
         if self.primary_llm == 'claude':
-            article = self.draft_claude(topic, sources)
+            article = self.draft_claude(topic, sources, category)
         elif self.primary_llm == 'openai':
-            article = self.draft_openai(topic, sources)
+            article = self.draft_openai(topic, sources, category)
         elif self.primary_llm == 'gemini':
-            article = self.draft_gemini(topic, sources)
+            article = self.draft_gemini(topic, sources, category)
         
         # Fallback chain
         if not article:
-            article = self.draft_claude(topic, sources)
+            article = self.draft_claude(topic, sources, category)
         if not article:
-            article = self.draft_openai(topic, sources)
+            article = self.draft_openai(topic, sources, category)
         if not article:
-            article = self.draft_gemini(topic, sources)
+            article = self.draft_gemini(topic, sources, category)
         
         # Never convert an unavailable model into fabricated publishable copy.
         if not article:

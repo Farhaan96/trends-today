@@ -185,8 +185,8 @@ export default function SEOHead({
 
       {/* Twitter Card Meta Tags */}
       <meta name="twitter:card" content={twitterCard} />
-      <meta name="twitter:site" content="@trendstoday" />
-      <meta name="twitter:creator" content="@trendstoday" />
+      <meta name="twitter:site" content="@trendstodayca" />
+      <meta name="twitter:creator" content="@trendstodayca" />
       <meta name="twitter:title" content={finalTwitterTitle} />
       <meta name="twitter:description" content={finalTwitterDescription} />
       <meta name="twitter:image" content={fullTwitterImage} />

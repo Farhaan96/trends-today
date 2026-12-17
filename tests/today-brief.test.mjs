@@ -290,21 +290,30 @@ test('fallback labels match the section chips', () => {
   );
 });
 
-test('category chips use the six live section routes', () => {
+test('category chips use the five pillar routes', () => {
   const header = readFileSync(
     new URL('../src/components/editorial/EditorialHeader.tsx', import.meta.url),
     'utf8'
   );
   const chips = [
-    ['Local news', '/local-news'],
-    ['Things to do', '/things-to-do'],
-    ['Food & drink', '/food-drink'],
-    ['Transit', '/transit'],
-    ['Housing', '/housing'],
-    ['Sports', '/sports'],
+    ['Facts', '/facts'],
+    ['Mind', '/psychology'],
+    ['Tech', '/technology'],
+    ['Money', '/money'],
+    ['BC', '/local-news'],
   ];
   for (const [label, href] of chips) {
     assert.equal(header.includes(`name: '${label}'`), true);
+    assert.equal(header.includes(`href: '${href}'`), true);
+  }
+  assert.equal(header.includes('More BC'), true);
+  for (const href of [
+    '/things-to-do',
+    '/food-drink',
+    '/transit',
+    '/housing',
+    '/sports',
+  ]) {
     assert.equal(header.includes(`href: '${href}'`), true);
   }
 });
@@ -324,7 +333,7 @@ test('the Today block renders after the homepage cover heading', () => {
   assert.ok(open !== -1 && brief > open && close > brief);
   const cover = home.indexOf('id="cover-heading"');
   const slot = home.indexOf('{children}');
-  const nextSection = home.indexOf('travel-brief');
+  const nextSection = home.indexOf('className="heads-up"');
   assert.ok(cover !== -1 && slot > cover && nextSection > slot);
 });
 

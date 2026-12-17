@@ -13,8 +13,13 @@ LOCAL_CATEGORIES = {
     'local-news', 'transit', 'things-to-do', 'food-drink', 'housing', 'sports'
 }
 ARTICLE_CATEGORIES = LOCAL_CATEGORIES | {
-    'science', 'technology', 'space', 'health', 'psychology', 'culture'
+    'science', 'technology', 'space', 'health', 'psychology', 'culture',
+    'facts', 'money',
 }
+IMAGE_TYPES = {'editorial-data-card', 'generated', 'photo'}
+HERO_STYLES = {'illustration', 'photoreal', 'data-card'}
+MONEY_ADVICE_LINE = 'general information, not personal advice'
+DOI_PATTERN = re.compile(r'\b10\.\d{4,9}/[-._;()/:A-Za-z0-9]+', re.IGNORECASE)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONTENT_BUSINESS_CONFIG = REPO_ROOT / 'config' / 'content-business.json'
 
@@ -62,8 +67,8 @@ def _paragraphs(body: str) -> List[str]:
     return paragraphs
 
 
-def count_prose_em_dashes(body: str) -> int:
-    """Count em dashes in editorial prose, not quotes or source citations."""
+def _prose_without_quotes_and_sources(body: str) -> str:
+    """Editorial prose, with quote punctuation and the Sources section removed."""
     prose_lines = []
     in_sources = False
 
@@ -80,7 +85,41 @@ def count_prose_em_dashes(body: str) -> int:
         # Preserve exact punctuation inside direct quotations.
         prose_lines.append(re.sub(r'"[^"\r\n]*"', '', line))
 
-    return '\n'.join(prose_lines).count('—')
+    return '\n'.join(prose_lines)
+
+
+def count_prose_em_dashes(body: str) -> int:
+    """Count em dashes in editorial prose, not quotes or source citations."""
+    return _prose_without_quotes_and_sources(body).count('—')
+
+
+def count_prose_en_dashes(body: str) -> int:
+    """Count en dashes in editorial prose, not quotes or source citations."""
+    return _prose_without_quotes_and_sources(body).count('–')
+
+
+def _has_doi(body: str, source_urls: List[str]) -> bool:
+    blob = '\n'.join([body, *source_urls])
+    return bool(DOI_PATTERN.search(blob) or 'doi.org/' in blob.lower())
+
+
+def _money_source_allowed(url: str) -> bool:
+    parsed = urlparse(url)
+    host = parsed.netloc.lower().split(':')[0]
+    if host.startswith('www.'):
+        host = host[4:]
+    path = parsed.path.lower()
+    if host.endswith('bankofcanada.ca') or host.endswith('fcac-acfc.gc.ca'):
+        return True
+    if 'antifraud' in host:
+        return True
+    if host.endswith('canada.ca') and (
+        'revenue-agency' in path
+        or 'financial-consumer-agency' in path
+        or 'anti-fraud' in path
+    ):
+        return True
+    return False
 
 
 def _sentence_count(paragraph: str) -> int:
@@ -192,6 +231,25 @@ def validate_release_candidate(
             )
     if count_prose_em_dashes(body):
         errors.append('article prose must not use em dashes')
+    if count_prose_en_dashes(body):
+        errors.append('article prose must not use en dashes')
+    if category == 'psychology' and not _has_doi(body, source_urls):
+        errors.append('psychology stories require a DOI')
+    if category == 'money':
+        if not any(_money_source_allowed(url) for url in source_urls):
+            errors.append(
+                'money stories require a CRA, FCAC, Bank of Canada, or CAFC source'
+            )
+        if MONEY_ADVICE_LINE not in body.lower():
+            errors.append(
+                'money stories must say this is general information, not personal advice'
+            )
+    image_type = str(article.get('imageType') or image.get('imageType') or '').strip()
+    if image_type and image_type not in IMAGE_TYPES:
+        errors.append('imageType must be editorial-data-card, generated, or photo')
+    hero_style = str(article.get('heroStyle') or image.get('heroStyle') or '').strip()
+    if hero_style and hero_style not in HERO_STYLES:
+        errors.append('heroStyle must be illustration, photoreal, or data-card')
     if len(source_urls) < minimum_sources:
         errors.append(f'only {len(source_urls)} valid source URLs; {minimum_sources} required')
     if is_local and not primary_sources:

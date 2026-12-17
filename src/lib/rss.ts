@@ -137,7 +137,7 @@ export function renderRss(items: RssItem[], lastBuildDate?: string): string {
     <title>Trends Today</title>
     <link>${CANONICAL_ORIGIN}</link>
     <atom:link rel="self" href="${CANONICAL_ORIGIN}/rss.xml" type="application/rss+xml" />
-    <description>Local news, transit, events, food, housing, and sports from Vancouver and the Lower Mainland.</description>
+    <description>Surprising facts, money basics, technology, and British Columbia news from Trends Today.</description>
 ${lastBuild}${itemXml}
   </channel>
 </rss>

@@ -375,6 +375,112 @@ class ValidationTests(unittest.TestCase):
         )
         self.assertTrue(result.passed, result.errors)
 
+    def test_facts_category_is_accepted(self):
+        article = self.article()
+        article['category'] = 'facts'
+        result = validate_release_candidate(
+            article, self.sources(), {'slug': 'one-fact'}, {'path': '/images/fact.webp'}
+        )
+        self.assertTrue(result.passed, result.errors)
+
+    def test_money_category_is_accepted_with_official_source_and_advice_line(self):
+        cra = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html'
+        article = self.article()
+        article['category'] = 'money'
+        article['body_mdx'] = article['body_mdx'].replace('https://a.example/source', cra)
+        article['body_mdx'] += '\n\nThis is general information, not personal advice.'
+        sources = [
+            {'url': cra},
+            {'url': 'https://b.example/source'},
+            {'url': 'https://c.example/source'},
+        ]
+        result = validate_release_candidate(
+            article, sources, {'slug': 'tfsa-room'}, {'path': '/images/money.webp'}
+        )
+        self.assertTrue(result.passed, result.errors)
+
+    def test_psychology_without_doi_is_rejected(self):
+        article = self.article()
+        article['category'] = 'psychology'
+        result = validate_release_candidate(
+            article, self.sources(), {'slug': 'no-doi'}, {'path': '/images/mind.webp'}
+        )
+        self.assertFalse(result.passed)
+        self.assertIn('psychology stories require a DOI', result.errors)
+
+    def test_psychology_with_doi_is_accepted(self):
+        article = self.article()
+        article['category'] = 'psychology'
+        article['body_mdx'] += '\n\nhttps://doi.org/10.1037/xge0001234'
+        sources = self.sources() + [{'url': 'https://doi.org/10.1037/xge0001234'}]
+        result = validate_release_candidate(
+            article, sources, {'slug': 'with-doi'}, {'path': '/images/mind.webp'}
+        )
+        self.assertTrue(result.passed, result.errors)
+
+    def test_money_without_allowed_source_is_rejected(self):
+        article = self.article()
+        article['category'] = 'money'
+        article['body_mdx'] += '\n\nThis is general information, not personal advice.'
+        result = validate_release_candidate(
+            article, self.sources(), {'slug': 'no-cra'}, {'path': '/images/money.webp'}
+        )
+        self.assertFalse(result.passed)
+        self.assertIn(
+            'money stories require a CRA, FCAC, Bank of Canada, or CAFC source',
+            result.errors,
+        )
+
+    def test_money_without_advice_line_is_rejected(self):
+        cra = 'https://www.bankofcanada.ca/rates/indicators/capacity-and-inflation-pressures/'
+        article = self.article()
+        article['category'] = 'money'
+        article['body_mdx'] = article['body_mdx'].replace('https://a.example/source', cra)
+        sources = [
+            {'url': cra},
+            {'url': 'https://b.example/source'},
+            {'url': 'https://c.example/source'},
+        ]
+        result = validate_release_candidate(
+            article, sources, {'slug': 'no-advice'}, {'path': '/images/money.webp'}
+        )
+        self.assertFalse(result.passed)
+        self.assertIn(
+            'money stories must say this is general information, not personal advice',
+            result.errors,
+        )
+
+    def test_prose_en_dash_blocks_release(self):
+        article = self.article()
+        article['body_mdx'] = article['body_mdx'].replace(
+            'Opening', 'Opening–with a formulaic aside'
+        )
+        result = validate_release_candidate(
+            article, self.sources(), {'slug': 'en-dash'}, {'path': '/images/valid.webp'}
+        )
+        self.assertFalse(result.passed)
+        self.assertIn('article prose must not use en dashes', result.errors)
+
+    def test_image_type_must_be_a_known_value(self):
+        article = self.article()
+        article['imageType'] = 'stock-photo'
+        rejected = validate_release_candidate(
+            article, self.sources(), {'slug': 'bad-image'}, {'path': '/images/valid.webp'}
+        )
+        self.assertFalse(rejected.passed)
+        self.assertIn(
+            'imageType must be editorial-data-card, generated, or photo',
+            rejected.errors,
+        )
+        article['imageType'] = 'editorial-data-card'
+        accepted = validate_release_candidate(
+            article,
+            self.sources(),
+            {'slug': 'data-card'},
+            {'path': '/images/card.webp', 'imageType': 'editorial-data-card'},
+        )
+        self.assertTrue(accepted.passed, accepted.errors)
+
 
 if __name__ == '__main__':
     unittest.main()

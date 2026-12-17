@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 VALID_CATEGORIES = {
     'science', 'technology', 'space', 'health', 'psychology', 'culture',
+    'facts', 'money',
     'local-news', 'transit', 'things-to-do', 'food-drink', 'housing', 'sports',
 }
 
@@ -112,6 +113,8 @@ def resolve_category(topic: Dict, article: Dict) -> str:
         'space': ('space', 'nasa', 'planet', 'moon', 'mars', 'asteroid', 'telescope'),
         'health': ('health', 'medical', 'disease', 'patient', 'drug', 'cancer', 'clinical'),
         'psychology': ('psychology', 'brain', 'behavior', 'mental', 'emotion', 'cognitive'),
+        'facts': ('surprising fact', 'did you know'),
+        'money': ('tfsa', 'rrsp', 'bank of canada', 'financial consumer'),
         'science': ('science', 'study', 'researcher', 'physics', 'biology', 'chemistry'),
         'culture': ('culture', 'media', 'art', 'music', 'creator', 'social'),
     }
@@ -188,7 +191,10 @@ class ContentPipeline:
                 f"{topic_title}\nLocality: {topic.get('locality', 'Lower Mainland')}\n"
                 f"Story type: {topic.get('storyType', 'reported-update')}"
             )
-            article = self.drafter.draft(draft_topic, sources)
+            draft_category = resolve_category(
+                topic, {'title': topic_title, 'tags': topic.get('tags') or []}
+            )
+            article = self.drafter.draft(draft_topic, sources, category=draft_category)
             
             if not article:
                 logger.warning(f"Failed to draft: {topic_title}")

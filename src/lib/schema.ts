@@ -15,7 +15,7 @@ export const organizationSchema: OrganizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Trends Today',
-  alternateName: 'Trends Today Lower Mainland News',
+  alternateName: 'Trends Today',
   url: 'https://www.trendstoday.ca',
   logo: {
     '@type': 'ImageObject',
@@ -24,7 +24,7 @@ export const organizationSchema: OrganizationSchema = {
     height: 100,
   },
   description:
-    'Useful local reporting for Vancouver, Metro Vancouver, and the Fraser Valley.',
+    'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
   foundingDate: '2025',
   founder: {
     '@type': 'Person',
@@ -37,10 +37,10 @@ export const websiteSchema: WebSiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'Trends Today',
-  alternateName: 'Trends Today Lower Mainland News',
+  alternateName: 'Trends Today',
   url: 'https://www.trendstoday.ca',
   description:
-    'Local news, transit, events, food, housing, and sports from Vancouver and the Lower Mainland.',
+    'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
   publisher: organizationSchema,
 };
 
@@ -326,7 +326,7 @@ export function generateLocalBusinessSchema(): LocalBusinessSchema {
     '@type': 'LocalBusiness',
     name: 'Trends Today',
     description:
-      'Local news, transit, events, food, housing, and sports from Vancouver and the Lower Mainland.',
+      'Surprising facts, money basics, technology that matters, and what is big in BC.',
     url: 'https://www.trendstoday.ca',
     address: {
       '@type': 'PostalAddress',

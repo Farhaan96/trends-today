@@ -34,6 +34,14 @@ module.exports = {
     '/feed/*',
     '/news-sitemap.xml',
     '/compare/iphone-15-pro-vs-samsung-galaxy-s24',
+    '/science',
+    '/science/*',
+    '/health',
+    '/health/*',
+    '/space',
+    '/space/*',
+    '/culture',
+    '/culture/*',
   ],
   transform: async (config, path) => {
     const articleMatch = path.match(/^\/([^/]+)\/([^/]+)$/);

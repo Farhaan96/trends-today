@@ -21,9 +21,10 @@ import {
   needsSourceRefresh as articleNeedsSourceRefresh,
 } from '@/lib/article-policy';
 import {
-  GENERATED_ILLUSTRATION_CAPTION,
   illustrationImageAlt,
+  imageHeroCaption,
   isGeneratedIllustration,
+  resolveImageKind,
 } from '@/lib/illustration-caption';
 import {
   extractNextSection,
@@ -161,15 +162,37 @@ export default async function ArticlePage({
   const title = article.title || article.frontmatter?.title;
   const description = article.description || article.frontmatter?.description;
   const image = article.image || article.frontmatter?.image;
+  const imagePlace =
+    article.frontmatter?.heroPlace ||
+    article.frontmatter?.locality ||
+    article.frontmatter?.city;
   const generatedIllustration = isGeneratedIllustration(
     article.frontmatter?.imageAttribution,
-    article.frontmatter?.imageSourceType
+    article.frontmatter?.imageSourceType,
+    article.frontmatter?.imageType,
+    article.frontmatter?.heroStyle
   );
+  const heroCaption = imageHeroCaption({
+    attribution: article.frontmatter?.imageAttribution,
+    sourceType: article.frontmatter?.imageSourceType,
+    imageType: article.frontmatter?.imageType,
+    heroStyle: article.frontmatter?.heroStyle,
+    place: imagePlace,
+  });
+  const editorialDataCard =
+    resolveImageKind({
+      attribution: article.frontmatter?.imageAttribution,
+      sourceType: article.frontmatter?.imageSourceType,
+      imageType: article.frontmatter?.imageType,
+      heroStyle: article.frontmatter?.heroStyle,
+    }) === 'editorial-data-card';
   const imageAlt = illustrationImageAlt(
     article.frontmatter?.imageAlt,
     title,
     article.frontmatter?.imageAttribution,
-    article.frontmatter?.imageSourceType
+    article.frontmatter?.imageSourceType,
+    article.frontmatter?.imageType,
+    article.frontmatter?.heroStyle
   );
   const imageAttribution = article.frontmatter?.imageAttribution as
     | string
@@ -345,7 +368,7 @@ export default async function ArticlePage({
           {/* Large square hero image */}
           <div
             className={
-              article.frontmatter?.imageSourceType === 'generated'
+              generatedIllustration
                 ? 'article-hero article-hero--labeled'
                 : 'article-hero'
             }
@@ -357,12 +380,10 @@ export default async function ArticlePage({
               sizes="(max-width: 768px) 100vw, 1024px"
             />
           </div>
-          {generatedIllustration ? (
-            <p className="article-hero-caption">
-              {GENERATED_ILLUSTRATION_CAPTION}
-            </p>
+          {heroCaption ? (
+            <p className="article-hero-caption">{heroCaption}</p>
           ) : null}
-          {!generatedIllustration && imageAttribution ? (
+          {!generatedIllustration && imageAttribution && !editorialDataCard ? (
             <p className="article-hero-caption">
               Photo:{' '}
               {imageSourceUrl ? (

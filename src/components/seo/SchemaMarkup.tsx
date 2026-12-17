@@ -307,7 +307,7 @@ export function OrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Trends Today',
-    alternateName: 'Trends Today Lower Mainland News',
+    alternateName: 'Trends Today',
     url: 'https://www.trendstoday.ca',
     logo: {
       '@type': 'ImageObject',
@@ -316,7 +316,7 @@ export function OrganizationSchema() {
       height: 100,
     },
     description:
-      'Useful local reporting for Vancouver, Metro Vancouver, and the Fraser Valley.',
+      'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
     foundingDate: '2025',
     founder: {
       '@type': 'Person',
@@ -333,10 +333,10 @@ export function WebsiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Trends Today',
-    alternateName: 'Trends Today Lower Mainland News',
+    alternateName: 'Trends Today',
     url: 'https://www.trendstoday.ca',
     description:
-      'Local news, transit, events, food, housing, and sports from Vancouver and the Lower Mainland.',
+      'Surprising facts, why people do what they do, Canadian money basics, technology that matters, and what is big in BC.',
     publisher: {
       '@type': 'Organization',
       name: 'Trends Today',

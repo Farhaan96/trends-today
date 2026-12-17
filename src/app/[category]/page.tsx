@@ -12,6 +12,7 @@ import { formatArticleDate } from '@/lib/editorial';
 import { paginateItems } from '@/lib/pagination';
 import PaginationLinks from '@/components/ui/PaginationLinks';
 import EditorialImage from '@/components/editorial/EditorialImage';
+import { articlesForCategoryHub } from '@/lib/hub-articles';
 
 type Params = { category: string };
 
@@ -51,11 +52,7 @@ export default async function CategoryPage({
 
   // Use category-based loader so pages work with content/science, content/culture, etc.
   const all = await getAllArticles();
-  const posts = all.filter(
-    (p) =>
-      (p.category || p.frontmatter?.category || '').toString().toLowerCase() ===
-      key
-  );
+  const posts = articlesForCategoryHub(key, all);
 
   const title = getCategoryLabel(key);
   const { items: pageArticles, pagination } = paginateItems(

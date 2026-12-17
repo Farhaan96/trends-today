@@ -11,7 +11,14 @@ import { useEffect, useState } from 'react';
 import RelativeStamp from '@/components/editorial/RelativeStamp';
 
 const navigation = [
-  { name: 'Local news', href: '/local-news' },
+  { name: 'Facts', href: '/facts' },
+  { name: 'Mind', href: '/psychology' },
+  { name: 'Tech', href: '/technology' },
+  { name: 'Money', href: '/money' },
+  { name: 'BC', href: '/local-news' },
+];
+
+const moreBc = [
   { name: 'Things to do', href: '/things-to-do' },
   { name: 'Food & drink', href: '/food-drink' },
   { name: 'Transit', href: '/transit' },
@@ -105,6 +112,16 @@ export default function EditorialHeader({
           aria-label="Mobile navigation"
         >
           {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.name}
+            </Link>
+          ))}
+          <p className="tt-mobile-nav__group">More BC</p>
+          {moreBc.map((item) => (
             <Link
               key={item.href}
               href={item.href}

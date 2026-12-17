@@ -17,6 +17,7 @@ import {
 import PaginationLinks from '@/components/ui/PaginationLinks';
 import { BreadcrumbSchema } from '@/components/seo/SchemaMarkup';
 import EditorialImage from '@/components/editorial/EditorialImage';
+import { articlesForCategoryHub } from '@/lib/hub-articles';
 
 type Params = {
   category: string;
@@ -28,12 +29,7 @@ export async function generateStaticParams() {
   const params: Array<{ category: string; page: string }> = [];
 
   CONTENT_CATEGORIES.forEach((category) => {
-    const count = articles.filter(
-      (article) =>
-        (article.category || article.frontmatter?.category || '')
-          .toString()
-          .toLowerCase() === category
-    ).length;
+    const count = articlesForCategoryHub(category, articles).length;
     const totalPages = Math.ceil(count / 12);
 
     for (let page = 2; page <= totalPages; page++) {
@@ -58,11 +54,7 @@ export async function generateMetadata({
   const description = getCategoryDescription(key);
 
   const all = await getAllArticles();
-  const posts = all.filter(
-    (p) =>
-      (p.category || p.frontmatter?.category || '').toString().toLowerCase() ===
-      key
-  );
+  const posts = articlesForCategoryHub(key, all);
 
   const totalPages = Math.ceil(posts.length / 12);
 
@@ -109,11 +101,7 @@ export default async function CategoryPaginatedPage({
   const description = getCategoryDescription(key);
 
   const all = await getAllArticles();
-  const posts = all.filter(
-    (p) =>
-      (p.category || p.frontmatter?.category || '').toString().toLowerCase() ===
-      key
-  );
+  const posts = articlesForCategoryHub(key, all);
 
   const paginatedResult = paginateItems(posts, page, 12, `/${key}`);
 
