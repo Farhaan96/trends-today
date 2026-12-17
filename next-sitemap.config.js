@@ -1,13 +1,37 @@
+const fs = require('fs');
+const nodePath = require('path');
 const {
   ARTICLE_CATEGORIES,
   canonicalArticleUrl,
-  isNoindexFrontmatter,
   isPublishedFrontmatter,
+  isNoindexFrontmatter,
+  needsSourceRefresh,
 } = require('./src/lib/article-policy');
 const {
   getSitemapArticles,
   readArticle,
 } = require('./scripts/sitemap-articles');
+
+const ARCHIVE_FILTERED_HUBS = new Set(['psychology', 'technology']);
+
+function categoryHubArticleCount(category) {
+  const dir = nodePath.join(process.cwd(), 'content', category);
+  if (!fs.existsSync(dir)) return 0;
+  let count = 0;
+  for (const file of fs.readdirSync(dir)) {
+    if (!file.endsWith('.mdx') || /\.backup\.mdx$/i.test(file)) continue;
+    const article = readArticle(category, file.slice(0, -4));
+    if (!article || !isPublishedFrontmatter(article.data)) continue;
+    if (
+      ARCHIVE_FILTERED_HUBS.has(category) &&
+      needsSourceRefresh(article.data)
+    ) {
+      continue;
+    }
+    count += 1;
+  }
+  return count;
+}
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
@@ -44,6 +68,14 @@ module.exports = {
     '/culture/*',
   ],
   transform: async (config, path) => {
+    const hubMatch = path.match(/^\/([^/]+)$/);
+    if (
+      hubMatch &&
+      ARTICLE_CATEGORIES.includes(hubMatch[1]) &&
+      categoryHubArticleCount(hubMatch[1]) === 0
+    ) {
+      return null;
+    }
     const articleMatch = path.match(/^\/([^/]+)\/([^/]+)$/);
     let contentLastmod;
     let loc = path;

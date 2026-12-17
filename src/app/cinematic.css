@@ -2071,20 +2071,20 @@ a:hover .story-thumb--straight .story-thumb__image {
     background: transparent;
     box-shadow: none;
     transform: none;
-    color: var(--tt-paper);
+    color: var(--tt-ink);
   }
   .cover__caption h2 {
     display: -webkit-box;
     overflow: hidden;
     font-size: 17px;
     line-height: 20px;
-    color: var(--tt-paper);
+    color: var(--tt-ink);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
   .cover__caption .eyebrow {
     margin-bottom: 2px;
-    color: var(--tt-lime);
+    color: #9b382b;
   }
   .cover__stamp {
     border: 0;
@@ -2092,7 +2092,7 @@ a:hover .story-thumb--straight .story-thumb__image {
     margin-top: 0;
   }
   .cover__stamp time {
-    color: #f6f1e2;
+    color: #3c4640;
     font-size: 13px;
     font-weight: 500;
   }

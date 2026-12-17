@@ -366,6 +366,35 @@ test('the hero keeps official source art straight and credits it short', () => {
   assert.ok(css.includes('.cover__frame--straight .cover__caption'));
 });
 
+test('phone lead caption uses the desktop ink color on the cream card', () => {
+  const css = readFileSync(
+    new URL('../src/app/cinematic.css', import.meta.url),
+    'utf8'
+  );
+  const rule = (block, selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{`).exec(block);
+    assert.ok(match, selector);
+    return block.slice(match.index, block.indexOf('}', match.index));
+  };
+  const phone = css.slice(css.indexOf('@media (max-width: 640px)'));
+  assert.match(rule(phone, '.cover__caption'), /color:\s*var\(--tt-ink\)/);
+  assert.match(rule(phone, '.cover__caption h2'), /color:\s*var\(--tt-ink\)/);
+  assert.match(rule(phone, '.cover__caption .eyebrow'), /color:\s*#9b382b/);
+  assert.match(rule(phone, '.cover__stamp time'), /color:\s*#3c4640/);
+  assert.equal(
+    rule(phone, '.cover__caption').includes('var(--tt-paper)'),
+    false
+  );
+  assert.equal(
+    rule(phone, '.cover__caption h2').includes('var(--tt-paper)'),
+    false
+  );
+  const desktop = rule(css.slice(0, css.indexOf('@media')), '.cover__caption');
+  assert.match(desktop, /background:\s*var\(--tt-paper\)/);
+  assert.equal(/color:/.test(desktop), false);
+});
+
 test('homepage metadata is limited to the existing canonical path', () => {
   const source = readFileSync(
     new URL('../src/app/page.tsx', import.meta.url),

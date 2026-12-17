@@ -220,6 +220,33 @@ test('feeds accept facts and money items', async () => {
   assert.match(sitemap, /\/money\/tfsa-room/);
 });
 
+test('an empty category hub is noindex and leaves the sitemap', async () => {
+  const page = readFileSync(
+    new URL('../src/app/[category]/page.tsx', import.meta.url),
+    'utf8'
+  );
+  const metadata = page.slice(
+    page.indexOf('export async function generateMetadata'),
+    page.indexOf('export default async function')
+  );
+  assert.match(
+    metadata,
+    /articlesForCategoryHub\(key, await getAllArticles\(\)\)/
+  );
+  assert.match(metadata, /index:\s*posts\.length > 0/);
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const config = require('../next-sitemap.config.js');
+  assert.equal(await config.transform(config, '/facts'), null);
+  assert.equal(await config.transform(config, '/money'), null);
+  const mind = await config.transform(config, '/psychology');
+  assert.equal(mind.loc, '/psychology');
+  const tech = await config.transform(config, '/technology');
+  assert.equal(tech.loc, '/technology');
+  const bc = await config.transform(config, '/local-news');
+  assert.equal(bc.loc, '/local-news');
+});
+
 test('nav and homepage name the five pillars and More BC', () => {
   const header = readFileSync(
     new URL('../src/components/editorial/EditorialHeader.tsx', import.meta.url),

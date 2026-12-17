@@ -29,11 +29,20 @@ export async function generateMetadata({
   const key = getCategoryKey(category);
   const title = getCategoryLabel(key);
   const description = getCategoryDescription(key);
+  const posts = articlesForCategoryHub(key, await getAllArticles());
   return {
     title,
     description,
     alternates: {
       canonical: `/${key}`,
+    },
+    robots: {
+      index: posts.length > 0,
+      follow: true,
+      googleBot: {
+        index: posts.length > 0,
+        follow: true,
+      },
     },
   };
 }
