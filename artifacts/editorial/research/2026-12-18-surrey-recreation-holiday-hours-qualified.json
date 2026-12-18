@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Five Surrey Pools Open on Boxing Day and New Year's Day",
+    "lane": "daily-local-utility",
+    "storyType": "bulletin",
+    "locality": "Surrey",
+    "confidence": "high-primary-source-confidence",
+    "evidence": {
+      "sourceUrls": [
+        "https://www.surrey.ca/parks-recreation/recreation-facilities/holiday-hours-recreation-facilities",
+        "https://www.surrey.ca/parks-recreation/recreation-facilities/indoor-pools",
+        "https://www.surrey.ca/parks-recreation/activities-registration/drop-schedules",
+        "https://www.surrey.ca/parks-recreation/recreation-programs/aquatics-programs",
+        "https://www.surrey.ca/parks-recreation/recreation-programs/arena-programs"
+      ],
+      "primarySourceUrls": [
+        "https://www.surrey.ca/parks-recreation/recreation-facilities/holiday-hours-recreation-facilities",
+        "https://www.surrey.ca/parks-recreation/recreation-facilities/indoor-pools",
+        "https://www.surrey.ca/parks-recreation/activities-registration/drop-schedules",
+        "https://www.surrey.ca/parks-recreation/recreation-programs/aquatics-programs",
+        "https://www.surrey.ca/parks-recreation/recreation-programs/arena-programs"
+      ],
+      "demandEvidence": "The publishing-health receipt requires freshness repair, while holiday closures create an immediate planning job for Surrey residents before Dec. 21. The article answers which indoor-pool buildings are usable on Dec. 26 and Jan. 1 and tells readers how to verify activity availability.",
+      "readerImpact": "Residents can avoid a closed facility, choose among five open indoor-pool buildings and distinguish facility hours from actual swim or skate session times.",
+      "freshnessEvidence": "Surrey's official service page displays the Dec. 21, 2026, to Jan. 3, 2027, winter-break schedule; all five official pages were checked Dec. 18, 2026.",
+      "uniqueAngleEvidence": "The exact title passed topic-validator across the published inventory. The draft narrows a long citywide table to the five pool options and pairs it with registration and activity-schedule instructions.",
+      "cashProgressHypothesis": "Measure article-level search impressions, engaged sessions and returning sessions at 7 and 28 days, plus outbound clicks to the holiday and drop-in schedules as activation events. There is no natural Farhaan app CTA for municipal pool planning, so none is forced. Revenue, content cost, contribution and progress toward the $10,000 monthly owner-cash target remain unavailable until attributable reporting exists.",
+      "duplicatePrevention": {
+        "topicValidator": "passed; unique title across the published inventory",
+        "keywordOverlap": "checked; no duplicate stop",
+        "checkedAt": "2026-12-18"
+      }
+    },
+    "ratings": {
+      "localRelevance": 5,
+      "readerUtility": 5,
+      "freshness": 4,
+      "evidenceStrength": 5,
+      "uniqueAngle": 4,
+      "repeatVisitPotential": 4,
+      "speedToUsefulDraft": 5
+    }
+  }
+]
