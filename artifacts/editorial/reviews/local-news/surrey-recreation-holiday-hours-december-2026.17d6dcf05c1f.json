@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "candidate",
+  "reviewer": "codex",
+  "verdict": "NO BLOCKERS",
+  "candidateSha256": "17d6dcf05c1f945b6c23211ddb81bd14922f34c4d4c692127cc0faeec25287ff",
+  "repositorySha": "5e06daf5d3ae617b34662eaed3125ce58596ab23",
+  "reviewedAt": "2026-12-19T16:04:37.196440+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "authenticationStatus": "chatgpt-oauth",
+  "codexCliSha256": "acc5006ac6f1b0385a74fdb2342dcb78e59e2710be0b428bea868a45df876796",
+  "reviewRunId": "01a28f0b-0e8d-73a0-a802-5a22c04d4321",
+  "blockers": [],
+  "summary": "Exact candidate and repository hashes match. Surrey\u2019s official pages support the facility list, holiday hours, closures, registration guidance, and other examples. The title, metadata, structure, and reader guidance fit the evidence. The local hero image exists, visually matches Grandview Heights Aquatic Centre, and its author, source, modification disclosure, and CC BY-SA 4.0 licensing are correctly represented. No material factual, source-use, image-integrity, reputational, or legal issues found."
+}

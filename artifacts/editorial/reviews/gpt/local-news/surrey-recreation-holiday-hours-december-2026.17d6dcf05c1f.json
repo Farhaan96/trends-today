@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "reviewer": "openai-gpt",
+  "verdict": "PASS",
+  "candidateSha256": "17d6dcf05c1f945b6c23211ddb81bd14922f34c4d4c692127cc0faeec25287ff",
+  "repositorySha": "5e06daf5d3ae617b34662eaed3125ce58596ab23",
+  "reviewedAt": "2026-12-19T16:03:08.625113+00:00",
+  "modelUsed": "gpt-5.6-sol",
+  "reviewBackend": "codex-cli-oauth",
+  "reviewRunId": "01a28f0a-30a2-7650-b196-d44a56e8197c",
+  "scores": {
+    "engagement": 4,
+    "factualSupport": 5,
+    "formatting": 5,
+    "quality": 4,
+    "readability": 5
+  },
+  "proseEmDashCount": 0,
+  "blockers": [],
+  "summary": "The candidate is specific, useful, well structured, and fully supported by the cited City of Surrey material. It clearly distinguishes facility hours from activity schedules, gives readers actionable planning guidance, includes a proper Sources section, and contains no authorial em dashes."
+}
